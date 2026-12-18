@@ -16,6 +16,7 @@ async def main(URL):
         page.on("console", lambda m: m.type == "error" and "ERR_FAILED" not in m.text and errs.append(m.text))
         await page.add_init_script(MOCK)
         await page.goto(URL)
+        await page.click("#tilem")  # the home screen: open the private list
         await page.wait_for_selector(".it")
         await page.wait_for_function("document.getElementById('datab').textContent.startsWith('Cijene od')", timeout=60000)
         await page.wait_for_timeout(2500)

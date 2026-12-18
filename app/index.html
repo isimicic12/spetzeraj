@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Popis za kupovinu</title>
-<meta name="theme-color" content="#2741a8">
+<meta name="theme-color" content="#a94e2b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#fff;--ink:#151a2c;--pen:#2741a8;--line:#d5def0;--soft:#eff3fb;--mut:#6a7290;--acc:#d33a1f}
-@supports (color:light-dark(#fff,#000)){:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12151d);--ink:light-dark(#151a2c,#eef1f8);--pen:light-dark(#2741a8,#9db0ff);--line:light-dark(#d5def0,#2b3243);--soft:light-dark(#eff3fb,#1b2030);--mut:light-dark(#6a7290,#8d95ab);--acc:light-dark(#d33a1f,#ff7a5c)}}
+:root{--bg:#fbf6ef;--ink:#2c241e;--pen:#a94e2b;--line:#e6d9cb;--soft:#f3e9de;--mut:#6f6058;--acc:#9a3b2a;--ok:#4e7257}
+@supports (color:light-dark(#fff,#000)){:root{color-scheme:light dark;--bg:light-dark(#fbf6ef,#1c1816);--ink:light-dark(#2c241e,#f1e8df);--pen:light-dark(#a94e2b,#e39a74);--line:light-dark(#e6d9cb,#3a322c);--soft:light-dark(#f3e9de,#2a2420);--mut:light-dark(#6f6058,#a89a8e);--acc:light-dark(#9a3b2a,#e8836a);--ok:light-dark(#4e7257,#8db596)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg)}
@@ -42,20 +42,36 @@ h1{flex:1;margin:0;font-size:clamp(22px,6.5vw,30px);font-weight:800;line-height:
 .split{display:flex;flex-wrap:wrap;gap:2px 18px;margin:6px 0 10px;font-size:16px}
 .split b{font-variant-numeric:tabular-nums}
 .bar{height:8px;border-radius:4px;background:var(--bg);overflow:hidden}
-.bar i{display:block;width:0;height:100%;border-radius:inherit;background:var(--acc);transition:width .3s ease}
+.bar i{display:block;width:0;height:100%;border-radius:inherit;background:var(--ok);transition:width .3s ease}
 .all .bar i{background:var(--pen)}
 .meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 12px;margin:8px 0 0;font-size:14px;color:var(--mut)}
 .lnk{min-height:32px;padding:0;border:0;background:none;color:var(--pen);font-size:14px;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .msg{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px}
-.sv{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:12px;padding:0 12px;border:0;border-radius:12px;background:var(--acc);color:var(--bg);font-size:16px;font-weight:700}
+.sv{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:12px;padding:0 12px;border:0;border-radius:12px;background:var(--ok);color:var(--bg);font-size:16px;font-weight:700}
 .msg.bad{color:var(--acc);font-weight:700}
-.seg{display:flex;gap:8px;margin-top:12px}
-.seg>button:not(.ib){flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border:2px solid var(--line);border-radius:12px;background:none;color:var(--pen);font-weight:700}
-.seg>button.on{border-color:var(--pen);background:var(--pen);color:var(--bg)}
-.seg b{padding:1px 8px;border-radius:9px;background:var(--acc);color:var(--bg);font-size:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:150px;padding:14px;border:0;border-radius:16px;background:var(--soft);color:var(--ink);text-align:left}
+.tile b{font-size:17px}
+.tile .tv{font-size:clamp(22px,6.4vw,26px);font-weight:700;color:var(--pen);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile small,.prow small{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.tic{display:grid;place-items:center;width:42px;height:42px;margin-bottom:8px;border-radius:12px;background:var(--bg);color:var(--pen)}
+.tb{position:absolute;top:12px;right:12px;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--acc);color:var(--bg);font-size:13px;font-style:normal;font-weight:700;line-height:24px;text-align:center}
+.prow{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:10px 14px;border:2px solid var(--line);border-radius:16px;background:none;color:var(--ink);text-align:left}
+.prow .tic{margin:0;background:var(--soft)}
+.ptx{flex:1;display:flex;flex-direction:column;min-width:0}
+.ptx b{font-size:17px}
+.chev{color:var(--mut);font-size:24px}
 </style>
-<header><h1>Popis za kupovinu</h1><button class="ib" id="setb" type="button" aria-label="Postavke cijena"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="16" cy="6" r="2.3"/><circle cx="9" cy="12" r="2.3"/><circle cx="17" cy="18" r="2.3"/></svg></button></header>
-<div class="seg" role="group" aria-label="Koji popis"><button type="button" id="segm" class="on" aria-pressed="true">Moj popis</button><button type="button" id="segk" aria-pressed="false">Kućanstvo <b id="segn" hidden></b></button><button class="ib" id="hhb" type="button" aria-label="Članovi kućanstva" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14c3 0 5 2 5 5"/></svg></button></div>
+<header><button class="ib" id="back" type="button" aria-label="Natrag na početnu" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="h1t">Popis za kupovinu</h1><button class="ib" id="setb" type="button" aria-label="Postavke"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="16" cy="6" r="2.3"/><circle cx="9" cy="12" r="2.3"/><circle cx="17" cy="18" r="2.3"/></svg></button></header>
+<section id="home" aria-label="Početna">
+<div class="tiles">
+<button type="button" class="tile" id="tilem"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg></span><b>Moj popis</b><span class="tv" id="tmv">…</span><small id="tms">…</small></button>
+<button type="button" class="tile" id="tilek"><em class="tb" id="tkn" hidden></em><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><b>Kućanstvo</b><span class="tv" id="tkv">…</span><small id="tks">…</small></button>
+</div>
+<button type="button" class="prow" id="tilep"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span class="ptx"><b>Moj profil</b><small id="tps">…</small></span><span class="chev" aria-hidden="true">›</span></button>
+<p class="fine">Dodirni popis da ga otvoriš. Gumb za skeniranje otvara popis koji si zadnji koristio.</p>
+</section>
+<div id="lview" hidden>
 <section class="tot" aria-label="Iznos">
 <div class="big"><span id="sum">…</span><small id="sumlbl">ukupno za cijeli popis</small></div>
 <div class="split"><span>U košarici <b id="inb">…</b></span><span>Još za kupiti <b id="rest">…</b></span></div>
@@ -120,7 +136,7 @@ h1{flex:1;margin:0;font-size:clamp(22px,6.5vw,30px);font-weight:800;line-height:
 .it{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
 .tk{flex:1;display:flex;align-items:center;gap:14px;min-height:66px;padding:10px 2px;border:0;background:none;text-align:left;-webkit-user-select:none;user-select:none}
 .bx{flex:none;position:relative;width:30px;height:30px;border:2.5px solid var(--pen);border-radius:50%;transition:background .15s}
-.on .bx{background:var(--pen)}
+.on .bx{background:var(--ok);border-color:var(--ok)}
 .on .bx::after{content:"";position:absolute;left:8px;top:3px;width:7px;height:14px;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg)}
 .tx{display:flex;flex-direction:column;gap:1px}
 .nm{font-size:19px;font-weight:700;overflow-wrap:anywhere}
@@ -152,6 +168,7 @@ h1{flex:1;margin:0;font-size:clamp(22px,6.5vw,30px);font-weight:800;line-height:
 <button class="gb" id="delb" type="button" disabled>Obriši kupljeno</button>
 </div>
 <p class="fine">Cijena je prosjek cijena u odabranim lancima (za svaki lanac uzima se srednja cijena u njegovim trgovinama). Podaci su iz cjenika koje trgovci moraju objavljivati, preuzeti preko <a href="https://cijene.dev" target="_blank" rel="noopener">cijene.dev</a>. Iznos je procjena, a u trgovini cijena može biti drukčija. „≈” znači tipičnu cijenu za taj naziv, dok točan proizvod ne odabereš ili ne skeniraš. Da artikl promijeniš u točan proizvod (npr. mlijeko u Lagano jutro), dodirni njegovu cijenu ili zadrži prst na njemu.</p>
+</div>
 </main>
 
 <style>
@@ -205,8 +222,8 @@ dialog h3{margin:0 0 8px;font-size:21px;overflow-wrap:anywhere}
 .bt{flex:1;display:flex;flex-direction:column}
 .bt small{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
 .bv{flex:none;display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
-.bv small{font-size:13px;font-weight:700;color:var(--acc)}
-.tag{margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--acc);color:var(--bg);font-size:13px;font-weight:700}
+.bv small{font-size:13px;font-weight:700;color:var(--ok)}
+.tag{margin-left:6px;padding:1px 7px;border-radius:9px;background:var(--ok);color:var(--bg);font-size:13px;font-weight:700}
 .grp h4{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:20px 0 2px;padding-bottom:6px;border-bottom:2px solid var(--pen);font-size:18px;color:var(--pen)}
 .grp h4 small{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .grp ul{list-style:none;margin:0;padding:0}
@@ -214,7 +231,7 @@ dialog h3{margin:0 0 8px;font-size:21px;overflow-wrap:anywhere}
 .grp .a{flex:1;display:flex;flex-direction:column}
 .grp .a small{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
 .grp .b{flex:none;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-.grp .b small{display:block;font-size:13px;color:var(--acc)}
+.grp .b small{display:block;font-size:13px;color:var(--ok)}
 .svx{margin:16px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px}
 #cpt{display:block;width:100%;height:240px;margin:10px 0 14px;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--soft);font-size:16px;resize:vertical}
 </style>
@@ -713,6 +730,7 @@ function draw() {
   tq.hidden = !(got && !n && nT);
   if (!tq.hidden) setText(tq, 'Stavi standardni popis (' + nT + ')');
   if (cur) itemPrice();
+  drawHome();
 }
 function note(k, t) {
   if (t) notes[k] = t; else delete notes[k];
@@ -1204,7 +1222,8 @@ async function addScanned(code, rec) {
 let scanning = false;
 function scanBusy(on) { scanning = on; $('scanb').disabled = on; $('scant').textContent = on ? 'Čitam barkod…' : 'Skeniraj barkod'; }
 const photoScan = () => { const c = $('cam'); c.value = ''; c.click(); };
-$('scanb').addEventListener('click', () => { if (scanning || livStream) return; if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) liveStart(); else photoScan(); });
+const listForScan = () => { if (screen === 'home') openList(mode === 'kuc' && remote ? 'kuc' : 'moj'); };
+$('scanb').addEventListener('click', () => { if (scanning || livStream) return; listForScan(); if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) liveStart(); else photoScan(); });
 $('cam').addEventListener('change', async () => {
   const f = $('cam').files && $('cam').files[0];
   if (!f) return;
@@ -1753,12 +1772,45 @@ function arm(btn, text, key) {
   return false;
 }
 
+let screen = 'home';
+function goHome() {
+  screen = 'home';
+  $('home').hidden = false; $('lview').hidden = true; $('back').hidden = true;
+  $('h1t').textContent = 'Popis za kupovinu';
+  drawHome();
+  scrollTo(0, 0);
+}
+function openList(m) {
+  if (m === 'kuc' && !remote) { openHH(); return; }
+  setMode(m);
+  screen = 'list';
+  $('home').hidden = true; $('lview').hidden = false; $('back').hidden = false;
+  $('h1t').textContent = m === 'kuc' ? 'Kućanstvo' + (kuc && kuc.name ? ' ' + kuc.name : '') : 'Moj popis';
+  scrollTo(0, 0);
+}
+function drawHome() {
+  const sumOf = snaps => { const o = { n: 0, left: 0, wait: false }; for (const sn of snaps) { if (!sn.exists) continue; const v = clean(sn.id, sn.data()); o.n++; const pr = priceOf(v); if (pr.u == null) { if (pr.kind === 'wait') o.wait = true; continue; } if (!v.done) o.left += pr.u * v.n; } return o; };
+  const m = dbs.moj ? sumOf(dbs.moj.peek('items')) : { n: 0, left: 0, wait: false };
+  $('tmv').textContent = !m.n ? '—' : m.wait ? '…' : '≈ ' + eur(m.left);
+  $('tms').textContent = m.n ? nArt(m.n) + ' · još za kupiti' : 'Popis je prazan';
+  if (kuc && remote) {
+    const k = sumOf(remote.peek('items'));
+    const waiting = remote.peek('bundles').filter(sn => sn.exists && sn.data() && sn.data().status === 'pending').length;
+    $('tkv').textContent = !k.n ? '—' : k.wait ? '…' : '≈ ' + eur(k.left);
+    $('tks').textContent = [kuc.name || 'Kućanstvo', hh ? hh.members.length + (hh.members.length === 1 ? ' član' : ' člana') : '', k.n ? nArt(k.n) : 'prazan'].filter(Boolean).join(' · ');
+    $('tkn').hidden = !(isOwner() && waiting); $('tkn').textContent = waiting;
+  } else { $('tkv').textContent = '—'; $('tks').textContent = 'Napravi ili se pridruži'; $('tkn').hidden = true; }
+  const me = kuc && memberOf(kuc.uid);
+  $('tps').textContent = !kuc ? 'Ime, uloga i obavijesti, kad budeš u kućanstvu' : me ? [me.name, me.tag, isOwner() ? 'glavni član' : '', me.ntfy ? 'obavijesti uključene' : ''].filter(Boolean).join(' · ') : 'Učitavam…';
+}
+$('tilem').addEventListener('click', () => openList('moj'));
+$('tilek').addEventListener('click', () => openList('kuc'));
+$('tilep').addEventListener('click', openHH);
+$('back').addEventListener('click', goHome);
 function setMode(m) {
   if (m === 'kuc' && !remote) { openHH(); return; }
   mode = m;
   try { localStorage.setItem('kupovina.mode', m); } catch (e) {}
-  for (const [id, on] of [['segm', m === 'moj'], ['segk', m === 'kuc']]) { $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', String(on)); }
-  $('hhb').hidden = !kuc;
   if (m === 'moj') { note('kq'); note('klive'); }
   useDb(m === 'kuc' ? remote : dbs.moj);
   inp.placeholder = m === 'kuc' && !isOwner() ? 'Dodaj za slanje, npr. jaja' : 'Dodaj, npr. jaja ili 2 kruh';
@@ -1778,6 +1830,7 @@ function remoteState(st) {
   if (st.gone) { toast('Više nisi u ovom kućanstvu.'); forgetKuc(); return; }
   if (st.rejected) toast('Poslužitelj nije prihvatio jednu promjenu; popis je osvježen.');
   if (st.members) loadHH();
+  drawHome();
   if (mode !== 'kuc' || !('live' in st)) return;
   note('kq', st.queued ? 'Nema veze — ' + st.queued + (st.queued === 1 ? ' promjena čeka' : ' promjene čekaju') + ' slanje. Poslat će se same kad se veza vrati.' : '');
   clearTimeout(liveT);
@@ -1794,8 +1847,8 @@ async function loadHH() {
   try { hh = await api('GET', '/api/h/' + kuc.hid); kuc.owner = hh.owner; kuc.name = hh.name; saveKuc(); }
   catch (e) { if (e.status === 401) { const nm = kuc.name; forgetKuc(); toast('Više nisi u kućanstvu „' + nm + '”.'); return; } }
   if ($('hhd').open) renderHH();
-  $('hhb').hidden = !kuc;
   inp.placeholder = mode === 'kuc' && !isOwner() ? 'Dodaj za slanje, npr. jaja' : 'Dodaj, npr. jaja ili 2 kruh';
+  if (screen === 'list' && mode === 'kuc') $('h1t').textContent = 'Kućanstvo' + (kuc && kuc.name ? ' ' + kuc.name : '');
   drawBund(); draw();
 }
 function forgetKuc() {
@@ -1803,7 +1856,7 @@ function forgetKuc() {
   remote = null;
   if (kuc) { try { localStorage.removeItem(KUC_KEY + '.cache.' + kuc.hid); localStorage.removeItem(KUC_KEY + '.q.' + kuc.hid); } catch (e) {} }
   kuc = null; hh = null; saveKuc();
-  if (mode === 'kuc') setMode('moj'); else { $('hhb').hidden = true; drawBund(); }
+  if (mode === 'kuc') { setMode('moj'); goHome(); } else { drawBund(); drawHome(); }
   if ($('hhd').open) renderHH();
 }
 
@@ -1865,9 +1918,6 @@ function renderHH() {
   disarmB();
 }
 const inviteLink = () => kuc.url + '/j/' + hh.code;
-$('segm').addEventListener('click', () => setMode('moj'));
-$('segk').addEventListener('click', () => setMode('kuc'));
-$('hhb').addEventListener('click', openHH);
 $('hhgojn').addEventListener('click', () => pickKind('join'));
 $('hhgomk').addEventListener('click', () => pickKind('make'));
 $('hhback').addEventListener('click', () => { $('hhform').hidden = true; $('hhpick').hidden = false; $('hhxrow').hidden = false; });
@@ -1893,7 +1943,7 @@ $('hhok').addEventListener('click', async () => {
     saveKuc();
     try { localStorage.setItem('kupovina.kuc.url', JSON.stringify(url)); } catch (e) {}
     startRemote();
-    setMode('kuc');
+    openList('kuc');
     renderHH();
     toast(hhKind === 'join' ? 'Sad si u kućanstvu „' + r.name + '”.' : 'Kućanstvo „' + r.name + '” je napravljeno. Pozovi ostale kodom ' + r.code + '.');
   } catch (e) {
@@ -1997,10 +2047,9 @@ async function acceptBundle(b, picks) {
 const chip = (t, btn) => '<span class="chip2">' + esc(t.name) + (t.n > 1 ? ' × ' + t.n : '') + (t.bought ? ' <small>(kupljeno)</small>' : '') + btn + '</span>';
 function drawBund() {
   const box = $('bund');
-  if (mode !== 'kuc' || !kuc || !db) { box.hidden = true; box.innerHTML = ''; $('segn').hidden = true; return; }
+  if (mode !== 'kuc' || !kuc || !db) { box.hidden = true; box.innerHTML = ''; return; }
   const own = isOwner(), all = [...bundles.values()].sort((a, b) => (a.at || 0) - (b.at || 0));
   const waiting = all.filter(b => b.status === 'pending');
-  $('segn').hidden = !(own && waiting.length); $('segn').textContent = waiting.length;
   const parts = [];
   if (own) {
     for (const b of waiting) parts.push('<section class="bc" data-b="' + esc(b.id) + '"><h4>' + esc(who(b.from)) + ' šalje ' + nStv(b.items.length) + '</h4>' +
@@ -2071,6 +2120,7 @@ function localDb() {
   };
   const docsOf = (all, c) => Object.keys(all).filter(k => k.startsWith(c + '/')).sort().map(k => dsnap(k.slice(c.length + 1), all[k]));
   return {
+    peek: c => docsOf(read(), c),
     collection: c => ({
       doc: id => ref(c, id || Date.now().toString(36) + Math.random().toString(36).slice(2, 8)),
       onSnapshot: next => { const f = all => next({ docs: docsOf(all, c), metadata: { fromCache: false } }); subs.add(f); f(read()); return () => subs.delete(f); }
@@ -2140,6 +2190,7 @@ function remoteDb(k, onState) {
   };
   const docsOf = c => Object.keys(cache.docs).filter(x => x.startsWith(c + '/')).sort().map(x => dsnap(x.slice(c.length + 1), cache.docs[x]));
   return {
+    peek: docsOf,
     collection: c => ({
       doc: id => ref(c, id || Date.now().toString(36) + Math.random().toString(36).slice(2, 8)),
       onSnapshot: next => { const f = () => next({ docs: docsOf(c), metadata: { fromCache: !live } }); subs.add(f); f(); return () => subs.delete(f); }
@@ -2187,6 +2238,7 @@ if (!d) {
   let m0 = 'moj';
   try { m0 = localStorage.getItem('kupovina.mode') || 'moj'; } catch (e) {}
   setMode(kuc && m0 === 'kuc' ? 'kuc' : 'moj');
+  goHome();
   const jm = /^\/j\/([A-Za-z0-9]{6})$/.exec(location.pathname); // invite link: open the join form with the code filled in
   if (jm) { try { history.replaceState(null, '', '/'); } catch (e) {} if (kuc) toast('Već si u kućanstvu „' + kuc.name + '”.'); else { $('hhcode').value = jm[1].toUpperCase(); openHH(); pickKind('join'); } }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

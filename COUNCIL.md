@@ -51,6 +51,11 @@ forward). Done with `getUserMedia` plus the existing decoders, no plugin; the ph
   control and plans a Raspberry Pi, so `server/kucanstvo.py` (standard library, sqlite, server-sent events)
   replaces the Firebase option. Built with approval bundles, tags, offline queue; docs/HOUSEHOLD.md.
 
+- **Home screen and warm palette** (18. 12. 2026.): Ivan asked for a home screen with the two lists and a
+  profile entry (tiles with totals) and for warm, soft colours instead of the blue; sources on colour
+  psychology agree warm tones read as inviting while red reads as urgent, so terracotta for actions, sage
+  for "done" and savings, brick only for destructive actions. Contrast checked at AA for both modes.
+
 ## 3. Open items for Ivan (nothing here is decided for him)
 
 - **Hosting with HTTPS:** free static host (GitHub Pages or Cloudflare Pages, 11 MB is fine) vs his own server with Caddy and a domain (about 10 EUR/year). Unlocks install, offline mode, live camera and use away from home. Until then: `python -m http.server 8000 --directory app` on the PC and the phone on the same Wi-Fi opens `http://<pc-ip>:8000`.

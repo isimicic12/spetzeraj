@@ -26,6 +26,7 @@ async def main(URL):
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         await page.goto(URL)
+        await page.click("#tilem")  # the home screen: open the private list
         await page.wait_for_function(PRICES, timeout=60000)
         await page.wait_for_function("navigator.serviceWorker.controller !== null", timeout=30000)
         await page.wait_for_function("caches.open('data').then(c => c.keys()).then(k => ['brands.json', 'base.csv', 'tail.csv'].every(f => k.some(r => r.url.includes(f))))", timeout=60000)
@@ -48,6 +49,7 @@ async def main(URL):
         # no network at all: the page and the prices come from the service worker, the list from storage
         await ctx.set_offline(True)
         await page.reload()
+        await page.click("#tilem")
         await page.wait_for_function(PRICES, timeout=30000)
         ok(await page.evaluate("window.__items.size") == n, "list survives a reload")
         ok(await page.evaluate("[...window.__items.values()].some(d => d.name === 'Jaja')"), "the added item is still there")

@@ -5,6 +5,14 @@ sections marked `/* ---------- name ---------- */`, in this order: constants · 
 price data · list state (db) · adding by name · item sheet · settings · barcode scanning ·
 super ušteda · standardni popis · list actions · db subscription.
 
+## Screens
+
+`#home` (tiles) and `#lview` (the list) live in the same page; `goHome()` / `openList(mode)` toggle them
+and `setMode()` picks the storage adapter. `drawHome()` sums both lists from the adapters' `peek(col)`
+(current documents without subscribing), so the tiles show totals for the list that is not open too.
+Colours are the CSS variables in `:root` (`--pen` terracotta for actions, `--ok` sage for done and
+savings, `--acc` brick for destructive and alerts), with dark values through `light-dark()`.
+
 ## Storage (Firestore-shaped; two adapters)
 
 `db` is either `localDb()` (the private list, below) or `remoteDb()` (the shared household list, see

@@ -14,6 +14,12 @@ offline in the shop). The claude.ai version keeps running separately. Decisions 
 - Ask before anything that costs money or is hard to undo (servers, domains, paid services, deleting data).
 
 ## What already works (keep it working)
+- Home screen first: two tiles ("Moj popis", "Kućanstvo", each with what is still to buy, the household
+  one with a badge for bundles waiting), a "Moj profil" row and the settings button top right. A back
+  arrow returns from a list. The scan button on the home screen opens the list used last.
+- Look: warm, soft palette (cream page, sand cards, terracotta actions, sage for ticked and savings, brick
+  for delete and alerts; CSS variables at the top of app/index.html, dark variants via light-dark()), the
+  phone's own font. Ivan chose this over the earlier blue; every text/background pair is at least 4.5:1.
 - Typing items ("2 mlijeko", "jaja", "krumpir 5 kg") with a typical price: median across Konzum, Lidl,
   Plodine, Spar/Interspar, Kaufland, Tommy, Studenac and Eurospin; totals for the list, in the basket, still to buy.
 - Brand picker that offers every brand from every chain (e.g. mlijeko → Dukat, Moja Kravica, K Plus, S-Budget…),

@@ -6,7 +6,7 @@ import struct, zlib
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent.parent / "app"
-BLUE = (0x27, 0x41, 0xA8)                     # --pen in app/index.html
+BLUE = (0xA9, 0x4E, 0x2B)                     # --pen in app/index.html (terracotta; the name is historical)
 TICK = [(150, 262), (228, 340), (372, 186)]   # polyline in 512-pixel space
 
 

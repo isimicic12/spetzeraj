@@ -19,6 +19,7 @@ async def main(URL):
         await page.add_init_script(MOCK)
         t0 = asyncio.get_event_loop().time()
         await page.goto(URL)
+        await page.click("#tilem")  # the home screen: open the private list
         await page.wait_for_selector(".it")
         await page.wait_for_function("document.getElementById('datab').textContent.startsWith('Cijene od')", timeout=60000)
         print("base prices after %.1fs" % (asyncio.get_event_loop().time() - t0))

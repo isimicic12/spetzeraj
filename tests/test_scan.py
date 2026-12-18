@@ -28,6 +28,7 @@ async def main(URL):
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         await page.goto(URL)
+        await page.click("#tilem")  # the home screen: open the private list
         await page.wait_for_function("document.querySelector('#datab').textContent.startsWith('Cijene od')", timeout=60000)
 
         await page.click("#scanb")
