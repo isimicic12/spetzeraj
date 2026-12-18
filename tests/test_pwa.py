@@ -81,6 +81,18 @@ async def main(URL):
         await page.wait_for_function("document.querySelector('#tt').textContent.startsWith('Vraćeno iz kopije')")
         ok(await page.evaluate("window.__items.size") == n, "restore adds back only the missing item")
         ok(await page.evaluate("[...window.__items.values()].filter(d => d.name === 'Jaja').length") == 1, "no duplicate after restore")
+
+        # every item bought: "Gotovo s kupnjom" appears, asks once, clears the list, undo brings it back
+        ok(await page.is_hidden("#doneb"), "done button hidden while something is left")
+        await page.evaluate("[...window.__items.entries()].filter(e => !e[1].done).forEach(e => document.querySelector(`li[data-id='${e[0]}'] .tk`).click())")
+        await page.wait_for_selector("#doneb:visible")
+        await page.click("#doneb"); ok("Dodirni opet" in await page.text_content("#doneb"), "done button asks first")
+        await page.click("#doneb")
+        await page.wait_for_function("window.__items.size === 0")
+        ok(await page.is_hidden("#doneb"), "done button gone with the list")
+        await page.click("#tb")
+        await page.wait_for_function(f"window.__items.size === {n}")
+        ok(True, "undo restores the whole list")
         ok(not errors, "no script errors", str(errors)[:300])
         await ctx.close()
         await b.close()

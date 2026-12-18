@@ -176,6 +176,7 @@ body.sel .sb2{display:block}
 </style>
 <div id="bund" hidden></div>
 <div id="list"><p class="ph" id="ph">Učitavam popis…</p><button class="pb tq" id="tpquick" type="button" hidden></button></div>
+<button class="pb" id="doneb" type="button" hidden>Gotovo s kupnjom</button>
 <div class="tools">
 <button class="gb" id="tplb" type="button">Standardni popis</button>
 <button class="gb" id="copyb" type="button">Kopiraj što još treba</button>
@@ -233,6 +234,7 @@ dialog h3{margin:0 0 8px;font-size:21px;overflow-wrap:anywhere}
 .tpl li small{font-size:14px;color:var(--mut)}
 .tpl li button{flex:none;width:46px;height:46px;border:0;background:none;color:var(--mut);font-size:26px}
 .tq{margin:0 0 8px}
+#doneb{display:block;width:100%;margin:4px 0 12px}
 .svh{margin:18px 0 8px;font-size:16px;color:var(--pen)}
 .bars{display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:0}
 .bar2,.bars .avg{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:8px 12px 12px;border:2px solid var(--line);border-radius:12px;background:none;text-align:left;overflow:hidden}
@@ -752,6 +754,7 @@ function draw() {
   clrb.disabled = !db || !!dead || on === 0;
   if (!on) disarm();
   $('delb').disabled = !db || !!dead || on === 0;
+  $('doneb').hidden = !(all && db && !dead);
   if (!on && $('delb').classList.contains('arm')) { $('delb').classList.remove('arm'); $('delb').textContent = 'Obriši kupljeno'; }
   const tq = $('tpquick'), nT = typeof tpl !== 'undefined' && tpl ? tpl.items.length : 0;
   tq.hidden = !(got && !n && nT);
@@ -1673,6 +1676,10 @@ delb.addEventListener('click', async () => {
     return;
   }
   disarmDel();
+  delBought('Obrisano kupljeno: ');
+});
+$('doneb').addEventListener('click', () => { if (arm($('doneb'), 'Sigurno? Dodirni opet')) delBought('Kupnja gotova, obrisano: '); });
+async function delBought(what) {
   if (!canWrite()) return;
   const bought = [...items.values()].filter(isOn).map(it => [it.id, Object.assign({}, it.raw, pend[it.id] || {})]);
   if (!bought.length) return;
@@ -1681,8 +1688,8 @@ delb.addEventListener('click', async () => {
     delete pend[id]; parked.delete(id);
     try { await db.doc('items/' + id).delete(); gone++; } catch (e) {}
   }
-  toast('Obrisano kupljeno: ' + gone, 'Poništi', async () => { for (const [id, body] of bought) { try { await db.doc('items/' + id).set(body); } catch (e) {} } });
-});
+  toast(what + gone, 'Poništi', async () => { for (const [id, body] of bought) { try { await db.doc('items/' + id).set(body); } catch (e) {} } });
+}
 
 /* ---------- list actions ---------- */
 let lpT = 0, lpFired = false, lpX = 0, lpY = 0;
