@@ -9,7 +9,7 @@ the list, prices and photo scanning work with no signal. The service worker is n
 | --- | --- |
 | `capacitor.config.json` | app id `hr.popis.kupovina`, name, `webDir: app` |
 | `package.json`, `node_modules/` | Capacitor CLI and Android platform (`npm install` restores them) |
-| `android/` | the generated Android project (Gradle). Only `AndroidManifest.xml` (camera permission) and the launcher icons were changed by hand |
+| `android/` | the generated Android project (Gradle). Only `AndroidManifest.xml` (camera and vibrate permissions) and the launcher icons were changed by hand |
 | `android/local.properties` | where the Android SDK is on this PC (not in git) |
 
 ## What the PC needs (installed on 18. 12. 2026.)
@@ -45,6 +45,23 @@ Any of these:
 A debug APK is fine for your own phones. The Play Store needs a signed release build and a 25 USD
 developer account; not planned.
 
+## Camera
+
+"Skeniraj barkod" uses the live camera through the WebView (`getUserMedia`); Capacitor asks for the
+camera permission the first time. Scanning keeps running for the next product; "Slikaj umjesto toga"
+takes a photo instead. No barcode plugin is needed: the vendored ZXing reads the video frames.
+
+## Household (kućanstvo) and the server address
+
+The shared list lives on the household server (`python server/kucanstvo.py` on the PC, later the Pi). The
+web version is served by that server and knows where it is; the Android app does not, so "Napravi novo
+kućanstvo" shows an "Adresa poslužitelja" field (today the dev tunnel address, e.g.
+`https://xwx1hrnw-8000.euw.devtunnels.ms`), and joining with the full invite link fills it in by itself.
+The address is remembered. When the server moves, members re-join with a new link.
+
+Push notifications come through the free ntfy app (Trgovina Play): "Uključi obavijesti" in the Kućanstvo
+dialog shows the three steps. Tapping a notification opens this app (`popis://` scheme, see the manifest).
+
 ## Known limits (see COUNCIL.md for the rest)
 
 - Prices are frozen at build time. A later step can make the app fetch newer price files from a server
@@ -53,5 +70,4 @@ developer account; not planned.
   `@capacitor/app` back-button handler would fix it.
 - The list is in the WebView's localStorage. Android keeps it across updates; clearing the app's data or
   uninstalling deletes it, so use "Spremi kopiju popisa" in settings now and then.
-- Live camera scanning (instead of a photo) would come from a Capacitor barcode plugin, later.
 - Icons: `python tools/make_icons.py android` redraws the launcher icons from the same tick.

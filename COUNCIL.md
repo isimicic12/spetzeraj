@@ -44,12 +44,19 @@ seat accepted as workable, because it packs `app/` and the prices into the APK (
 works offline by construction) and keeps the photo scanning path. TWA stays rejected (needs a hosted HTTPS
 origin and a Play account); native Kotlin stays rejected. Details: docs/ANDROID.md.
 
+Also at Ivan's request the same day: **live, continuous camera scanning** (R9's deferral and goal 3 brought
+forward). Done with `getUserMedia` plus the existing decoders, no plugin; the photo stays as fallback.
+
+- **Family sharing on his own server, not Firebase** (18. 12. 2026.): Ivan wants everything under his
+  control and plans a Raspberry Pi, so `server/kucanstvo.py` (standard library, sqlite, server-sent events)
+  replaces the Firebase option. Built with approval bundles, tags, offline queue; docs/HOUSEHOLD.md.
+
 ## 3. Open items for Ivan (nothing here is decided for him)
 
 - **Hosting with HTTPS:** free static host (GitHub Pages or Cloudflare Pages, 11 MB is fine) vs his own server with Caddy and a domain (about 10 EUR/year). Unlocks install, offline mode, live camera and use away from home. Until then: `python -m http.server 8000 --directory app` on the PC and the phone on the same Wi-Fi opens `http://<pc-ip>:8000`.
-- **Family sharing:** Firebase Spark (free, Firestore-shaped, offline queue built in, needs a Google account) vs a small API on his server. Supabase's free tier pauses after a week without traffic. The backup JSON doubles as "send the list to my wife" until then.
+- **Family sharing: done** on his own server (docs/HOUSEHOLD.md). Still open: HTTPS in front of it when it moves to the Pi.
 - **The claude.ai list is not migrated.** The standalone list starts empty; "Standardni popis" is the practical way to seed it once.
 - **Publishing app/data on a public URL redistributes cijene.dev data**: check their non-commercial terms once, or keep the site unlisted.
 - **Google Fonts** load from Google (fails offline, falls back to system fonts): self-host the two files if the shop UI looks off.
 - Server cache headers once hosted: `no-cache` for index.html, sw.js, manifest and data/meta.json; `immutable` for versioned data files.
-- Later: scan polish (R9), live camera, daily price refresh job, price history.
+- Later: scan polish (R9: tail-load cap), daily price refresh job, price history.

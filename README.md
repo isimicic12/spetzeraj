@@ -27,6 +27,7 @@ Without the file: open a terminal in this folder, type `claude`, press Enter, th
 | `tools/build_prices.py` | refreshes the prices from cijene.dev |
 | `tests/` | automatic checks: `python tests/run_all.py` |
 | `android/` + `package.json` | the Android app (APK) built from `app/`: `npm run android:apk`, see `docs/ANDROID.md` |
+| `server/` | the household server: the same app plus the shared-list API, one Python file, no extra packages |
 | `docs/ARCHITECTURE.md` | how the app works inside |
 | `COUNCIL.md` | what was decided for the standalone version, why, and what is still open |
 | `CLAUDE.md` | the briefing Claude Code reads every time it starts in this folder |
@@ -36,7 +37,7 @@ Without the file: open a terminal in this folder, type `claude`, press Enter, th
 
 - The version inside Claude keeps working as before; this folder is a separate copy. The standalone list
   starts empty: put your usual items back once with "Standardni popis" or by typing them.
-- Try it on your phone today: run `python -m http.server 8000 --directory app` on the PC and open
+- Try it on your phone today: run `python server/kucanstvo.py --bind 0.0.0.0` on the PC and open
   `http://<pc-ip>:8000` on the phone (same Wi-Fi). Installing it and using it without signal need an
   HTTPS address; that is the first open item in COUNCIL.md.
 - Prices don't refresh by themselves yet; setting that up on your server is one of the first steps.

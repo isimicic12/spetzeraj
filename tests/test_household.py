@@ -1,0 +1,162 @@
+"""Household (kućanstvo) checks against the real server in server/kucanstvo.py, started here on a free
+port with a throw-away database. Two phones: Ivan makes the household and is the main member, Ana joins
+with the invite link; her items go to Ivan for approval, ticks sync both ways, offline changes catch up,
+and the private list stays private.
+
+    python tests/test_household.py
+"""
+import os, sys, tempfile, threading
+from pathlib import Path
+from helpers import OUT, async_playwright, launch, run_standalone, seed_items, storage_mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
+import kucanstvo  # noqa: E402
+
+PRICES = "document.querySelector('#datab').textContent.startsWith('Cijene od')"
+LIST_HAS = "document.querySelector('#list').textContent.includes(%r)"
+
+
+def start_household_server():
+    db = os.path.join(tempfile.mkdtemp(), "kucanstvo.sqlite")
+    httpd = kucanstvo.make_server("127.0.0.1", 0, db, quiet=True)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{httpd.server_address[1]}"
+
+
+async def open_phone(b, base, seed, path="/index.html"):
+    ctx = await b.new_context(viewport={"width": 360, "height": 780}, service_workers="block")
+    page = await ctx.new_page()
+    await page.route("**/fonts.g*/**", lambda r: r.abort())
+    await page.add_init_script(storage_mock(seed))
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    await page.goto(base + path)
+    await page.wait_for_function(PRICES, timeout=60000)
+    return ctx, page, errors
+
+
+async def add(page, text):
+    await page.fill("#nyt", text)
+    await page.press("#nyt", "Enter")
+
+
+async def main(_url_of_plain_server=None):
+    fails = []
+
+    def ok(c, name, extra=""):
+        print(("PASS " if c else "FAIL ") + name + (f"  {extra}" if extra else ""), flush=True)
+        if not c:
+            fails.append(name)
+
+    base = start_household_server()
+    async with async_playwright() as p:
+        b = await launch(p)
+        # Ivan: has a private list of 14 items, makes the household
+        ctxA, A, errA = await open_phone(b, base, seed_items())
+        await A.click("#segk")
+        await A.wait_for_selector("#hhd[open]")
+        await A.click("#hhgomk")
+        await A.fill("#hhname", "Test")
+        await A.fill("#hhme", "Ivan")
+        await A.select_option("#hhtag", "sin")
+        await A.click("#hhok")
+        await A.wait_for_selector("#hhin:not([hidden])", timeout=15000)
+        await A.wait_for_function("/^[A-Z0-9]{6}$/.test(document.querySelector('#hhcodev').textContent)", timeout=15000)
+        code = await A.evaluate("document.querySelector('#hhcodev').textContent")
+        ok(await A.evaluate("document.querySelector('#hhlink').textContent.includes('/j/' + %r)" % code), "household made, invite link shown", code)
+        await A.keyboard.press("Escape")
+        ok(await A.evaluate("document.querySelector('#segk').classList.contains('on') && document.querySelector('#ph').textContent.includes('prazan')"), "switched to the empty household list")
+        await add(A, "banane")
+        await A.wait_for_function(LIST_HAS % "Banane", timeout=10000)
+        ok(not await A.evaluate("document.querySelector('#bund') && !document.querySelector('#bund').hidden"), "the main member's item goes straight on the list")
+
+        # Ana joins through the invite link
+        ctxB, B, errB = await open_phone(b, base, {}, "/j/" + code)
+        await B.wait_for_selector("#hhd[open]")
+        ok(await B.evaluate("document.querySelector('#hhcode').value") == code, "invite link opens the join form with the code")
+        await B.fill("#hhme", "Ana")
+        await B.select_option("#hhtag", "mama")
+        await B.click("#hhok")
+        await B.wait_for_selector("#hhin:not([hidden])", timeout=15000)
+        ok(await B.evaluate("document.querySelector('#hhmem').textContent.includes('Ivan') && document.querySelector('#hhmem').textContent.includes('Ana')"), "Ana sees both members")
+        await B.keyboard.press("Escape")
+        await B.wait_for_function(LIST_HAS % "Banane", timeout=15000)
+        ok(True, "Ana sees Ivan's item live")
+
+        # Ana's items wait in a bundle until Ivan approves them
+        await add(B, "jaja")
+        await add(B, "2 kruh")
+        await B.wait_for_function("document.querySelector('#bund').textContent.includes('Za slanje: 2 stvari')", timeout=10000)
+        ok(not await B.evaluate(LIST_HAS % "Jaja"), "Ana's items are not on the list yet")
+        await B.click("#bund [data-send]")
+        await B.wait_for_function("document.querySelector('#bund').textContent.includes('čeka odobrenje')", timeout=10000)
+        await A.wait_for_function("document.querySelector('#bund').textContent.includes('šalje 2 stvari') && document.querySelector('#segn').textContent === '1'", timeout=15000)
+        ok(await A.evaluate("document.querySelector('#bund').textContent.includes('Mama (Ana)')"), "Ivan gets the bundle, labelled with her tag and name")
+        await A.screenshot(path=str(OUT / "household-bundle.png"))
+        await A.click("#bund [data-acc]")
+        await A.wait_for_function(LIST_HAS % "Jaja", timeout=10000)
+        ok(await A.evaluate(LIST_HAS % "Kruh") and await A.evaluate("document.querySelector('#segn').hidden"), "approved items are on Ivan's list, badge gone")
+        await B.wait_for_function(LIST_HAS % "Kruh", timeout=15000)
+        ok(await B.evaluate("document.querySelector('#bund').textContent.includes('Odobreno: 2 stvari')"), "Ana sees them on the list and a receipt")
+        await B.click("#bund [data-ok]")
+
+        # Ana ticks an item: Ivan sees who took it
+        jid = await B.evaluate("[...document.querySelectorAll('#list .it')].find(li => li.textContent.includes('Jaja')).dataset.id")
+        await B.click(f"li[data-id='{jid}'] .tk")
+        await A.wait_for_function(f"document.querySelector(\"li[data-id='{jid}']\").classList.contains('on')", timeout=15000)
+        ok(await A.evaluate(f"document.querySelector(\"li[data-id='{jid}']\").textContent.includes('uzeto: Mama')"), "Ivan sees the tick and 'uzeto: Mama'")
+
+        # 'kupljeno' on a waiting bundle: the item never reaches Ivan
+        await add(B, "sir")
+        await B.wait_for_function("document.querySelector('#bund').textContent.includes('Za slanje: 1 stvar')", timeout=10000)
+        await B.click("#bund [data-send]")
+        await B.wait_for_selector("#bund [data-bought]", timeout=10000)
+        await A.wait_for_function("document.querySelector('#bund').textContent.includes('šalje 1 stvar')", timeout=15000)
+        await B.click("#bund [data-bought]")
+        await A.wait_for_function("!document.querySelector('#bund').textContent.includes('šalje')", timeout=15000)
+        ok(not await A.evaluate(LIST_HAS % "Sir"), "an item marked bought while waiting disappears from Ivan's cards and never hits the list")
+
+        # offline: Ana's tick waits in the queue and arrives when the connection is back
+        kid = await B.evaluate("[...document.querySelectorAll('#list .it')].find(li => li.textContent.includes('Kruh')).dataset.id")
+        await ctxB.set_offline(True)
+        await B.click(f"li[data-id='{kid}'] .tk")
+        await B.wait_for_function("document.querySelector('#msg').textContent.includes('čeka slanje')", timeout=10000)
+        ok(await B.evaluate(f"document.querySelector(\"li[data-id='{kid}']\").classList.contains('on')"), "offline tick shows at once with a 'waiting to send' note")
+        await B.wait_for_timeout(1500)
+        ok(not await A.evaluate(f"document.querySelector(\"li[data-id='{kid}']\").classList.contains('on')"), "...and has not reached Ivan while offline")
+        await ctxB.set_offline(False)
+        await A.wait_for_function(f"document.querySelector(\"li[data-id='{kid}']\").classList.contains('on')", timeout=30000)
+        await B.wait_for_function("!document.querySelector('#msg').textContent.includes('čeka slanje')", timeout=30000)
+        ok(True, "back online: the tick reaches Ivan and the note clears")
+
+        # private list stays private; reload keeps the household
+        await A.click("#segm")
+        await A.wait_for_function(LIST_HAS % "Krompir", timeout=10000)
+        ok(not await A.evaluate(LIST_HAS % "Banane"), "'Moj popis' shows the private items only")
+        await A.click("#segk")
+        await A.wait_for_function(LIST_HAS % "Banane", timeout=10000)
+        await A.reload()
+        await A.wait_for_function(PRICES, timeout=60000)
+        await A.wait_for_function(LIST_HAS % "Banane", timeout=15000)
+        ok(await A.evaluate("document.querySelector('#segk').classList.contains('on')"), "reload reopens the household list")
+        ok(await A.evaluate("JSON.parse(localStorage.getItem('kupovina.db'))['items/krompir'] != null"), "private storage untouched")
+
+        # Ivan removes Ana: her phone falls back to the private list
+        await A.click("#hhb")
+        await A.wait_for_selector("#hhin:not([hidden])")
+        await A.wait_for_function("document.querySelectorAll('#hhmem li').length === 2", timeout=10000)
+        await A.click("#hhmem [data-rm]")
+        await A.click("#hhmem [data-rm]")
+        await A.wait_for_function("document.querySelectorAll('#hhmem li').length === 1", timeout=10000)
+        await B.wait_for_function("document.querySelector('#segm').classList.contains('on') && !localStorage.getItem('kupovina.kuc')", timeout=20000)
+        ok(True, "removed member is switched back to the private list")
+
+        ok(not errA and not errB, "no script errors", str((errA + errB)[:3]))
+        await ctxA.close()
+        await ctxB.close()
+        await b.close()
+    return fails
+
+
+if __name__ == "__main__":
+    run_standalone(main)

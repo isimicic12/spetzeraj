@@ -21,6 +21,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="popis" />
+            </intent-filter>
 
         </activity>
 
@@ -40,4 +46,5 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- the barcode photo: <input type=file capture=environment> opens the camera only if this is declared -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>

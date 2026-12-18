@@ -41,9 +41,10 @@ def start_server():
     return f"http://127.0.0.1:{httpd.server_address[1]}/index.html"
 
 
-async def launch(p):
-    """Start a headless browser, trying the options in the order described at the top."""
-    args = ["--no-sandbox"] if sys.platform.startswith("linux") and os.geteuid() == 0 else []
+async def launch(p, extra_args=()):
+    """Start a headless browser, trying the options in the order described at the top.
+    extra_args: more Chromium flags, e.g. a fake camera (see test_scan.py)."""
+    args = (["--no-sandbox"] if sys.platform.startswith("linux") and os.geteuid() == 0 else []) + list(extra_args)
     tries = [{}, {"channel": "chrome"}, {"channel": "msedge"}]
     if os.environ.get("CHROME_PATH"):
         tries.insert(0, {"executable_path": os.environ["CHROME_PATH"]})

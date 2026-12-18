@@ -16,3 +16,5 @@ Thumbs.db
 .DS_Store
 # later, if Node is used
 node_modules/
+# household server data (back it up by copying the file)
+server/kucanstvo.sqlite*

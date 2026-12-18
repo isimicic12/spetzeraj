@@ -18,14 +18,20 @@ offline in the shop). The claude.ai version keeps running separately. Decisions 
   Plodine, Spar/Interspar, Kaufland, Tommy, Studenac and Eurospin; totals for the list, in the basket, still to buy.
 - Brand picker that offers every brand from every chain (e.g. mlijeko → Dukat, Moja Kravica, K Plus, S-Budget…),
   also chains not selected in settings; changing an existing item into an exact product (item sheet).
-- Barcode scanning from a photo (EAN-13, EAN-8, UPC-A): ticks the item on the list, or adds an unlisted
-  product as already taken, with its price; typing the barcode by hand also works.
+- Barcode scanning with the live camera, one product after another (EAN-13, EAN-8, UPC-A): ticks the item on
+  the list, or adds an unlisted product as already taken, with its price; a photo is the fallback and typing
+  the barcode by hand also works.
 - "Super ušteda": the cheapest comparable version of each item, grouped per store, the best 1–5 store
   combinations and what each saves (recommends another store only if it saves at least 3 € or 5 %).
 - "Standardni popis": save the current list as a default list and add it back later without duplicates.
 - Settings: which chains count for prices (saved per device); backup copy of the list as a JSON file and
   restore from it (restore only adds what is missing).
 - The list is stored on the phone (localStorage, key `kupovina.db`) behind a Firestore-shaped `localDb()`.
+- Kućanstvo (household): a shared list on Ivan's own server (`server/kucanstvo.py`), next to the private one.
+  Create with a name, join with a 6-character code or link, tags per member (mama, tata, susjeda…), the main
+  member approves what others send ("Mama (Ana) šalje 3 stvari"), "kupljeno" while waiting, "uzeto: Mama" on
+  ticks, offline queue, push notifications through the ntfy app (sent items, verdicts). Details and the
+  API: docs/HOUSEHOLD.md.
 - Installable PWA: `app/manifest.webmanifest`, `app/sw.js` (app shell cached, price files cached per day,
   meta.json always from the network). Needs HTTPS or localhost to be active; over plain http the app still works.
 
@@ -36,6 +42,8 @@ offline in the shop). The claude.ai version keeps running separately. Decisions 
 - `app/data/` — price files (meta.json, base.csv, tail.csv, brands.json). Generated: never edit by hand,
   and never commit regenerated files automatically (11 MB a day would bloat the repository).
 - `tools/build_prices.py` — downloads the newest cijene.dev archive and regenerates app/data safely.
+- `server/kucanstvo.py` — the household server: serves `app/` plus the JSON API, standard library only, data
+  in `server/kucanstvo.sqlite` (not in git). Runs on the PC now, meant for a Raspberry Pi later.
 - `android/`, `capacitor.config.json`, `package.json` — the Android app: the same `app/` packed into an APK by
   Capacitor, no server needed. How to build and install it: docs/ANDROID.md.
 - `tests/` — Playwright browser tests; `tests/run_all.py` runs them all.
@@ -47,8 +55,9 @@ offline in the shop). The claude.ai version keeps running separately. Decisions 
 - Tests: `python tests/run_all.py` → must end with `ALL PASSED`. Run them before calling any change done,
   and add checks for every new feature. They start their own local server and use Playwright's Chromium,
   or the installed Chrome or Edge. Screenshots of the last run: `tests/out/`.
-- Look at the app: `python -m http.server 8000 --directory app`, then open http://localhost:8000
-  (everything works there; only installing and offline use need HTTPS).
+- Run the app with the household server: `python server/kucanstvo.py` (add `--bind 0.0.0.0` for the
+  network), then open http://127.0.0.1:8000 (everything works there; only installing and offline use need
+  HTTPS). `python -m http.server 8000 --directory app` still serves the private list alone.
 - Android APK: `npm run android:apk` → `android/app/build/outputs/apk/debug/app-debug.apk` (docs/ANDROID.md).
 - Refresh prices: `python tools/build_prices.py` (downloads about 370 MB, builds in about a minute,
   needs about 1 GB RAM, skips the download when already up to date, leaves app/data untouched on any error).
@@ -62,11 +71,11 @@ API only, so a shared backend later is one more adapter with the same ten method
 seeds that key and reads it back through `window.__items` / `window.__cols`.
 
 ## Goals for the standalone version (agree the order and details with Ivan first)
-1. Done: storage on the phone, backup/restore, PWA shell. Open: shared list for the family (Firebase
-   Spark is free and Firestore-shaped; Supabase's free tier pauses after a week idle; or his own API).
+1. Done: storage on the phone, backup/restore, PWA shell, and the shared household list on Ivan's own
+   server (he chose that over Firebase so everything stays under his control; Pi later).
 2. Done: manifest + service worker. Active only on HTTPS or localhost, so it needs goal 5 to matter.
-3. Live camera scanning (getUserMedia + BarcodeDetector, ZXing fallback); needs HTTPS (localhost is fine
-   for testing). Keep the photo method as a fallback.
+3. Done: live camera scanning (getUserMedia + BarcodeDetector, ZXing fallback), continuous; photo kept as
+   fallback and used automatically on plain http.
 4. Daily price refresh on the server: run `tools/build_prices.py` on a schedule (cron or a systemd timer on
    Linux, Task Scheduler on Windows). cijene.dev publishes each day's archive in the afternoon or evening,
    so schedule it for late evening.
@@ -82,9 +91,10 @@ anything like that. Download at most once a day and keep the clear User-Agent th
 1. Read docs/ARCHITECTURE.md and COUNCIL.md (its "Open items" list is what still needs Ivan).
 2. If Git or Python is missing, give Ivan the exact install command (winget) and wait for him.
 3. Install the requirements and run `python tests/run_all.py`; report the result in one line.
-4. Ask Ivan, in one short message, the open items: hosting (free GitHub/Cloudflare Pages vs his own
-   server), only his phone or family sharing, and whether the claude.ai list should be re-typed once.
+4. Ask Ivan, in one short message, the open items: when the server moves to the Raspberry Pi (HTTPS in
+   front of it), the daily price job, and whether the claude.ai list should be re-typed once.
 5. Propose a short step-by-step plan and wait for his OK before changing code.
 
-To try it on the phone today: `python -m http.server 8000 --directory app` on the PC, phone on the same
-Wi-Fi opens `http://<pc-ip>:8000`. List, prices and photo scanning work there; install and offline need HTTPS.
+To try it on the phone today: `python server/kucanstvo.py --bind 0.0.0.0` on the PC, phone on the same
+Wi-Fi opens `http://<pc-ip>:8000` (or the dev tunnel address, see docs/ANDROID.md). List, prices, the
+household and photo scanning work there; install, offline and the live camera need HTTPS.

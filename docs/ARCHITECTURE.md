@@ -5,9 +5,12 @@ sections marked `/* ---------- name ---------- */`, in this order: constants · 
 price data · list state (db) · adding by name · item sheet · settings · barcode scanning ·
 super ušteda · standardni popis · list actions · db subscription.
 
-## Storage (on the phone, Firestore-shaped)
+## Storage (Firestore-shaped; two adapters)
 
-`db = localDb()` keeps every document in one localStorage key `kupovina.db` as `{ "items/<id>": doc,
+`db` is either `localDb()` (the private list, below) or `remoteDb()` (the shared household list, see
+"Kućanstvo"); `useDb()` switches between them and the rest of the app does not care which one it talks to.
+
+`localDb()` keeps every document in one localStorage key `kupovina.db` as `{ "items/<id>": doc,
 "meta/standard": doc }` and exposes the Firestore-like API the claude.ai artifact database had, so the
 app code did not change. Every write rewrites the blob and calls every listener synchronously; the
 `storage` event does the same for a second tab or window. `metadata.fromCache` is always false.
@@ -128,9 +131,15 @@ brand): a ticked one goes back on the list, otherwise only the count is updated.
 
 ## Barcode scanning
 
-A photo input (`<input type=file accept=image/* capture=environment>`); live camera needs HTTPS and is a
-later goal. `decode()` uses the browser's BarcodeDetector if present, else ZXing (pinned 0.21.3, our copy
-in `app/vendor/`, so it works without signal) trying several sizes, crops and a rotation. `normEan` turns a 12-digit
+"Skeniraj barkod" opens the live camera (`liveStart`, dialog `#livd`, non-modal so toasts stay tappable)
+when `getUserMedia` exists (HTTPS, localhost, or inside the Android app). Frames are decoded in a loop:
+BarcodeDetector where the browser has it, else ZXing on a 960 px canvas of the video. Every code goes
+to `handleEan`; a code that stays in view is counted once (`liveFound`, 2.5 s after it was last seen),
+the phone vibrates on each hit, decoding pauses while the "which item is it" dialog is open, and the
+camera is released on "Gotovo" or when the app goes to the background. "Slikaj umjesto toga" and plain
+http fall back to the photo input (`<input type=file accept=image/* capture=environment>`); `decode()`
+uses BarcodeDetector if present, else ZXing (pinned 0.21.3, our copy in `app/vendor/`, so it works without
+signal) trying several sizes, crops and a rotation. `normEan` turns a 12-digit
 UPC-A into EAN-13, `eanOk` checks the check digit; in-store codes starting with 2 have no price.
 `handleEan()`: an unticked item with that barcode → tick it; already ticked → offer "+1 kom";
 a known product whose name matches unticked items that have no exact product yet → ask which one it
@@ -149,10 +158,22 @@ item states a size. Per chain the cheapest comparable offer wins.
 supply is counted at its average price), plus "all stores". `recommend`: moves to one more store only
 if that saves at least max(3 €, 5 %).
 
+## Kućanstvo (shared household list)
+
+Built on the same storage API: `remoteDb()` mirrors the household's documents from `server/kucanstvo.py`
+(standard-library Python, sqlite, server-sent events) into localStorage and queues writes until the server
+takes them. Members, codes, the approval flow (bundles), push notifications through ntfy and the server's rules
+are described in docs/HOUSEHOLD.md; the API is listed at the bottom of the server file. Items carry `doneBy` (who ticked
+them) and `by` (who proposed them) in the household; the private list ignores both.
+
 ## Tests (tests/)
 
 Playwright for Python. `helpers.storage_mock` seeds the app's own store (`kupovina.db`) and exposes
 `window.__items` (the items collection) and `window.__cols` as live views of it. The three feature
 suites block the service worker; `test_pwa.py` lets it install and checks reload, backup/restore and an
-offline reload with the network cut. The fixtures are photos of real barcodes: dorina.jpg (EAN-13 3850102113613),
+offline reload with the network cut. `test_scan.py` starts Chromium with a fake camera showing
+dorina.jpg (`launch(p, extra_args)`) and checks the live scanner. `test_server.py` checks the server alone (rules, event stream, push messages caught by a stand-in for
+ntfy). `test_household.py` starts the real household server on a free port with a
+throw-away database and drives two browser contexts (owner and member) through create, join by link,
+send/approve, ticks with "uzeto", "kupljeno" on a waiting bundle, an offline queue and removal. The fixtures are photos of real barcodes: dorina.jpg (EAN-13 3850102113613),
 aperol.jpg (vertical EAN-13 8002230000302), squish.jpg (UPC-A 191726887959 → 0191726887959).

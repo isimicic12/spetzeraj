@@ -9,12 +9,15 @@ installed:  python -m playwright install chromium)
 """
 import asyncio, sys, time, traceback
 from helpers import start_server
-import test_main, test_brands, test_change, test_pwa
+import test_server, test_main, test_brands, test_change, test_pwa, test_scan, test_household
 
-SUITES = [("main features", test_main),
+SUITES = [("household server: rules, events, push", test_server),
+          ("main features", test_main),
           ("brands, standard list, super ušteda", test_brands),
           ("change an item into a product, long press", test_change),
-          ("standalone: storage, backup, offline", test_pwa)]
+          ("standalone: storage, backup, offline", test_pwa),
+          ("live camera scanning", test_scan),
+          ("household: shared list, approval, offline queue", test_household)]
 
 
 def main():

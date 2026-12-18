@@ -52,8 +52,13 @@ h1{flex:1;margin:0;font:700 clamp(36px,9.5vw,48px)/1.05 Caveat,"Segoe Print","Br
 .msg{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px}
 .sv{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:12px;border:0;border-radius:12px;background:var(--acc);color:var(--bg);font-size:17px;font-weight:700}
 .msg.bad{color:var(--acc);font-weight:700}
+.seg{display:flex;gap:8px;margin-top:12px}
+.seg>button:not(.ib){flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border:2px solid var(--line);border-radius:12px;background:none;color:var(--pen);font-weight:700}
+.seg>button.on{border-color:var(--pen);background:var(--pen);color:var(--bg)}
+.seg b{padding:1px 8px;border-radius:9px;background:var(--acc);color:var(--bg);font-size:14px}
 </style>
 <header><h1>Popis za kupovinu</h1><button class="ib" id="setb" type="button" aria-label="Postavke cijena"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="16" cy="6" r="2.3"/><circle cx="9" cy="12" r="2.3"/><circle cx="17" cy="18" r="2.3"/></svg></button></header>
+<div class="seg" role="group" aria-label="Koji popis"><button type="button" id="segm" class="on" aria-pressed="true">Moj popis</button><button type="button" id="segk" aria-pressed="false">Kućanstvo <b id="segn" hidden></b></button><button class="ib" id="hhb" type="button" aria-label="Članovi kućanstva" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14c3 0 5 2 5 5"/></svg></button></div>
 <section class="tot" aria-label="Iznos">
 <div class="big"><span id="sum">…</span><small id="sumlbl">ukupno za cijeli popis</small></div>
 <div class="split"><span>U košarici <b id="inb">…</b></span><span>Još za kupiti <b id="rest">…</b></span></div>
@@ -95,6 +100,21 @@ h1{flex:1;margin:0;font:700 clamp(36px,9.5vw,48px)/1.05 Caveat,"Segoe Print","Br
 <ul class="sug" id="sug" hidden></ul>
 
 <style>
+.bc{margin-top:14px;padding:12px 14px;border:2px solid var(--pen);border-radius:14px;background:var(--soft)}
+.bc h4{margin:0 0 4px;font-size:17px;color:var(--pen)}
+.bc p{margin:4px 0}
+.bc .ck{min-height:46px;border-color:var(--line)}
+.bc .ck small{margin-left:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip2{display:inline-flex;align-items:center;gap:2px;padding:4px 4px 4px 12px;border:2px solid var(--line);border-radius:20px;background:var(--bg)}
+.chip2 button{min-width:38px;min-height:34px;padding:0 8px;border:0;border-radius:16px;background:none;color:var(--pen);font-weight:700}
+.chip2 .x{color:var(--mut);font-size:20px}
+#hhqr{margin:10px 0}#hhqr svg,#hhqr img{display:block;width:min(220px,60vw);height:auto;margin:0 auto;background:#fff;padding:8px;border-radius:10px}
+.mem{list-style:none;margin:10px 0 0;padding:0}
+.mem li{display:flex;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid var(--line)}
+.mem li>span{flex:1;display:flex;flex-direction:column}.mem small{font-size:14px;color:var(--mut)}
+.mem select{flex:none;max-width:40%;min-height:40px;padding:0 6px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+.mem .x{flex:none;width:44px;height:44px;border:0;background:none;color:var(--mut);font-size:26px}
 #list{margin-top:4px}
 .sec h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:24px 0 0;padding:0 2px 6px;border-bottom:2px solid var(--pen);font-size:16px;color:var(--pen)}
 .sec h2 small{font-size:14px;font-weight:400;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -126,6 +146,7 @@ h1{flex:1;margin:0;font:700 clamp(36px,9.5vw,48px)/1.05 Caveat,"Segoe Print","Br
 .gb.arm{border-color:var(--acc);color:var(--acc)}
 .gb:disabled{opacity:.45;cursor:default}
 </style>
+<div id="bund" hidden></div>
 <div id="list"><p class="ph" id="ph">Učitavam popis…</p><button class="pb tq" id="tpquick" type="button" hidden></button></div>
 <div class="tools">
 <button class="gb" id="tplb" type="button">Standardni popis</button>
@@ -146,6 +167,8 @@ h1{flex:1;margin:0;font:700 clamp(36px,9.5vw,48px)/1.05 Caveat,"Segoe Print","Br
 #tb{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font-weight:700}
 dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:18px;border:0;border-radius:18px;background:var(--bg);color:var(--ink);overflow:auto}
 dialog::backdrop{background:#000a}
+#livd{position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);margin:0;padding:12px;z-index:8;box-shadow:0 8px 28px #0006}
+#livv{display:block;width:100%;max-height:58dvh;aspect-ratio:3/4;object-fit:cover;background:#000;border-radius:12px}
 dialog h3{margin:0 0 8px;font-size:21px;overflow-wrap:anywhere}
 .fld{display:block;margin:12px 0}
 .fld>span{display:block;margin-bottom:4px;font-size:14px;color:var(--mut)}
@@ -243,6 +266,12 @@ dialog h3{margin:0 0 8px;font-size:21px;overflow-wrap:anywhere}
 <div class="row2"><button class="gb" type="button" id="sfx">Zatvori</button></div>
 </dialog>
 
+<dialog id="livd" aria-label="Skeniranje barkoda">
+<video id="livv" autoplay playsinline muted></video>
+<p class="dk">Usmjeri kameru na barkod. Čita sam, jedan proizvod za drugim.</p>
+<div class="row2"><button class="gb" type="button" id="livphoto">Slikaj umjesto toga</button><button class="pb" type="button" id="livx">Gotovo</button></div>
+</dialog>
+
 <dialog id="eand" aria-labelledby="eanh">
 <form id="eanf">
 <h3 id="eanh">Upiši broj ispod barkoda</h3>
@@ -267,6 +296,33 @@ dialog h3{margin:0 0 8px;font-size:21px;overflow-wrap:anywhere}
 <div id="svbody"></div>
 <p class="fine" id="svnote"></p>
 <div class="row2"><button class="gb" type="button" id="svcopy">Kopiraj plan</button><button class="pb" type="button" id="svx">Zatvori</button></div>
+</dialog>
+
+<dialog id="hhd" aria-labelledby="hhh">
+<h3 id="hhh">Kućanstvo</h3>
+<div id="hhnone">
+<p class="dk">Zajednički popis za obitelj ili cimere. Jedna osoba napravi kućanstvo i postane glavni član, ostali se pridruže kodom. Što glavni član doda ide odmah na popis; što dodaju ostali, glavni član prvo odobri. Svatko uz to zadržava svoj vlastiti popis.</p>
+<div class="row2" id="hhpick"><button class="pb" type="button" id="hhgojn">Pridruži se postojećem</button><button class="gb" type="button" id="hhgomk">Napravi novo kućanstvo</button></div>
+<div id="hhform" hidden>
+<label class="fld" id="hhurlf" hidden><span>Adresa poslužitelja (dobiješ je od onoga tko je napravio kućanstvo)</span><input id="hhurl" type="url" maxlength="200" autocomplete="off" placeholder="https://…"></label>
+<label class="fld" id="hhcodef"><span>Kod ili poveznica pozivnice</span><input id="hhcode" type="text" maxlength="200" autocomplete="off" autocapitalize="characters" placeholder="npr. MGGQ8N"></label>
+<label class="fld" id="hhnamef"><span>Naziv kućanstva</span><input id="hhname" type="text" maxlength="40" autocomplete="off" placeholder="npr. Šimičići"></label>
+<label class="fld"><span>Tvoje ime</span><input id="hhme" type="text" maxlength="40" autocomplete="given-name" placeholder="npr. Ivan"></label>
+<label class="fld"><span>Tko si u kućanstvu</span><select id="hhtag"></select></label>
+<label class="fld" id="hhtagxf" hidden><span>Upiši tko si</span><input id="hhtagx" type="text" maxlength="30" autocomplete="off" placeholder="npr. teta"></label>
+<p class="err" id="hherr" hidden></p>
+<div class="row2"><button class="pb" type="button" id="hhok">Pridruži se</button><button class="gb" type="button" id="hhback">Natrag</button></div>
+</div>
+</div>
+<div id="hhin" hidden>
+<p id="hhinfo"></p>
+<ul class="mem" id="hhmem"></ul>
+<div class="pbox"><p><b>Pozivnica</b> · kod <b id="hhcodev"></b></p><p class="dk" id="hhlink"></p><div id="hhqr"></div><div class="row2"><button class="gb" type="button" id="hhshare">Podijeli pozivnicu</button><button class="gb" type="button" id="hhnewcode" hidden>Novi kod</button></div></div>
+<div class="pbox"><p><b>Obavijesti na mobitel</b></p><p class="dk" id="hhpushp"></p><ol class="dk" id="hhpushsteps" hidden style="margin:6px 0 0;padding-left:20px"><li>Instaliraj besplatnu aplikaciju <b>ntfy</b> iz Trgovine Play.</li><li>Otvori <a id="hhpusha" href="#" target="_blank" rel="noopener">ovu poveznicu</a> i u ntfy dodirni <b>Subscribe</b> (Pretplati se).</li><li>Dodirni „Probna obavijest” i provjeri da stigne.</li></ol><div class="row2"><button class="gb" type="button" id="hhpushon">Uključi obavijesti</button><button class="gb" type="button" id="hhpushtest" hidden>Probna obavijest</button></div></div>
+<p class="fine" id="hhleavep"></p>
+<div class="row2"><button class="gb danger" type="button" id="hhleave">Napusti kućanstvo</button><button class="pb" type="button" id="hhx">Zatvori</button></div>
+</div>
+<div class="row2" id="hhxrow"><button class="gb" type="button" id="hhx2">Zatvori</button></div>
 </dialog>
 
 <dialog id="cpd" aria-labelledby="cph">
@@ -532,6 +588,9 @@ function dataNote(got, total) {
 const list = $('list'), ph = $('ph'), msg = $('msg'), inp = $('nyt'), clrb = $('clrb'), copyb = $('copyb'), sug = $('sug');
 const pend = {}, busy = new Set(), parked = new Set(), rows = new Map(), secs = {}, notes = {};
 let db = null, items = new Map(), got = false, fresh = false, dead = '', subs = 0, tT = 0, tFn = null, armT = 0, cur = null;
+// kućanstvo (shared list): kuc = this phone's membership, hh = the household as the server last told it, mode = which list is shown
+const dbs = { moj: null };
+let kuc = null, hh = null, mode = 'moj', remote = null, unsubs = [], bundles = new Map();
 
 function clean(id, d) {
   d = d || {};
@@ -543,6 +602,7 @@ function clean(id, d) {
     sec: KNOWN.has(d.sec) ? d.sec : 'ostalo',
     ord: typeof d.ord === 'number' && isFinite(d.ord) ? d.ord : Number.MAX_SAFE_INTEGER,
     done: d.done === true,
+    doneBy: str(d.doneBy, 40),
     added: d.added === true,
     n: Number.isInteger(d.n) && d.n > 0 ? Math.min(d.n, 99) : 1,
     ean: typeof d.ean === 'string' && /^(\d{8}|\d{13})$/.test(d.ean) ? d.ean : '',
@@ -595,6 +655,7 @@ function put(li, v, pr) {
   else if (v.pn && v.br) sub = v.br;
   else if (v.br) sub = v.br + (v.ean || v.pc ? '' : ', bilo koji');
   if (v.qty) sub = sub ? sub + ' · ' + v.qty : v.qty;
+  if (v.done && v.doneBy && mode === 'kuc' && kuc && v.doneBy !== kuc.uid) sub = (sub ? sub + ' · ' : '') + 'uzeto: ' + who(v.doneBy);
   if (pr.kind === 'none' && v.ean) sub = (sub ? sub + ' · ' : '') + 'nema ga u cjenicima';
   setText(sb, sub);
   sb.hidden = !sub;
@@ -658,7 +719,7 @@ function draw() {
 }
 function note(k, t) {
   if (t) notes[k] = t; else delete notes[k];
-  const top = ['dead', 'pending', 'slow', 'data'].find(x => notes[x]);
+  const top = ['dead', 'pending', 'kq', 'klive', 'slow', 'data'].find(x => notes[x]);
   msg.hidden = !top;
   msg.textContent = top ? notes[top] : '';
   msg.classList.toggle('bad', top === 'dead');
@@ -732,7 +793,8 @@ function toggle(id) {
   const it = items.get(id);
   if (!it || !canWrite()) return;
   try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
-  patch(id, { done: !isOn(it) });
+  const on = !isOn(it);
+  patch(id, mode === 'kuc' && kuc ? { done: on, doneBy: on ? kuc.uid : '' } : { done: on });
 }
 async function remove(id, quiet) {
   const it = items.get(id);
@@ -748,6 +810,7 @@ async function remove(id, quiet) {
   }
 }
 async function create(body) {
+  if (mode === 'kuc' && !isOwner()) return draftAdd(body); // not the main member: goes to the main member for approval
   const ref = db.collection('items').doc();
   await ref.set(body);
   return ref.id;
@@ -1036,7 +1099,7 @@ async function toImage(file) {
   return await new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = u; });
 }
 function canvasOf(img, size, rot, crop) {
-  const w0 = img.width || img.naturalWidth, h0 = img.height || img.naturalHeight;
+  const w0 = img.videoWidth || img.width || img.naturalWidth, h0 = img.videoHeight || img.height || img.naturalHeight;
   const cw = w0 * crop, ch = h0 * crop, sx = (w0 - cw) / 2, sy = (h0 - ch) / 2;
   const sc = Math.min(1, size / Math.max(cw, ch)), w = Math.round(cw * sc), h = Math.round(ch * sc);
   const c = document.createElement('canvas');
@@ -1133,6 +1196,7 @@ async function addScanned(code, rec) {
   const body = { name, qty: '', note: '', sec: rec ? guessSec(rec.name) : 'ostalo', ord: Date.now(), done: true, added: true, n: 1, ean: code, q: '', pn: rec ? rec.name : '', pc: rec ? rec.p : '', src: 'sken' };
   try {
     const id = await create(body);
+    if (id == null) return;
     flash(id);
     if (rec) { const u = avgOf(parsePrices(rec.p), SEL); toast('Dodano i uzeto: ' + name + (u != null ? ' · ' + eur(u) : ''), 'Poništi', () => remove(id, true)); }
     else toast(code[0] === '2' ? 'Barkod s vage nema prosječnu cijenu. Dodano bez cijene.' : 'Nema ga u cjenicima. Dodano bez cijene.', 'Upiši naziv', () => openItem(id, true));
@@ -1142,7 +1206,8 @@ async function addScanned(code, rec) {
 }
 let scanning = false;
 function scanBusy(on) { scanning = on; $('scanb').disabled = on; $('scant').textContent = on ? 'Čitam barkod…' : 'Skeniraj barkod'; }
-$('scanb').addEventListener('click', () => { if (scanning) return; const c = $('cam'); c.value = ''; c.click(); });
+const photoScan = () => { const c = $('cam'); c.value = ''; c.click(); };
+$('scanb').addEventListener('click', () => { if (scanning || livStream) return; if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) liveStart(); else photoScan(); });
 $('cam').addEventListener('change', async () => {
   const f = $('cam').files && $('cam').files[0];
   if (!f) return;
@@ -1153,9 +1218,62 @@ $('cam').addEventListener('change', async () => {
   $('cam').value = '';
   if (code) handleEan(code); else show('sfd');
 });
-$('sfagain').addEventListener('click', () => { hide('sfd'); const c = $('cam'); c.value = ''; c.click(); });
+$('sfagain').addEventListener('click', () => { hide('sfd'); photoScan(); });
 $('sftype').addEventListener('click', () => { hide('sfd'); openEan(); });
 $('sfx').addEventListener('click', () => hide('sfd'));
+/* ---------- live scanning: camera stream, keeps reading one barcode after another ---------- */
+let livStream = null, livTimer = 0, livLast = { code: '', at: 0 };
+async function liveStart() {
+  const v = $('livv');
+  try { livStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }); }
+  catch (e) { toast(e && e.name === 'NotAllowedError' ? 'Kamera nije dopuštena. Dopusti je u postavkama ili slikaj barkod.' : 'Kamera se ne može otvoriti. Slikaj barkod umjesto toga.'); photoScan(); return; }
+  v.srcObject = livStream;
+  $('livd').show(); // not modal: toasts with „Poništi” and „+1 kom” must stay tappable
+  try { await v.play(); } catch (e) {}
+  let det = null, Z = null, reader = null;
+  if ('BarcodeDetector' in window) { try { det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }); } catch (e) { det = null; } }
+  if (!det) {
+    try {
+      Z = await zxing();
+      const hints = new Map();
+      hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E]);
+      hints.set(Z.DecodeHintType.TRY_HARDER, true);
+      reader = new Z.MultiFormatReader();
+      reader.setHints(hints);
+    } catch (e) { liveStop(); toast('Čitač barkoda se nije učitao. Slikaj barkod ili upiši broj.'); photoScan(); return; }
+  }
+  const tick = async () => {
+    if (!livStream) return;
+    if (!$('scd').open && v.readyState >= 2 && v.videoWidth) {
+      let code = null;
+      try {
+        if (det) { const r = await det.detect(v); if (r && r.length) code = r[0].rawValue; }
+        else { try { code = reader.decodeWithState(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(canvasOf(v, 960, 0, 1))))).getText(); } catch (e) { code = null; } }
+      } catch (e) { code = null; }
+      if (code) liveFound(code);
+    }
+    if (livStream) livTimer = setTimeout(tick, det ? 120 : 40);
+  };
+  tick();
+}
+function liveFound(code) {
+  const now = Date.now();
+  const same = code === livLast.code && now - livLast.at < 2500; // the same barcode still in view: count it once
+  livLast = { code, at: now };
+  if (same) return;
+  try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {} // haptic only, no sound; needs VIBRATE in the Android manifest
+  handleEan(code);
+}
+function liveStop() {
+  clearTimeout(livTimer); livTimer = 0;
+  if (livStream) { for (const t of livStream.getTracks()) t.stop(); livStream = null; }
+  $('livv').srcObject = null;
+  hide('livd');
+}
+$('livx').addEventListener('click', liveStop);
+$('livphoto').addEventListener('click', () => { liveStop(); photoScan(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && livStream) liveStop(); }); // camera off when the app goes to the background
+
 function openEan() { $('eani').value = ''; $('eane').hidden = true; show('eand'); setTimeout(() => $('eani').focus(), 50); }
 $('typeb').addEventListener('click', openEan);
 $('eanx').addEventListener('click', () => hide('eand'));
@@ -1473,7 +1591,7 @@ async function loadTpl() {
 $('tpload').addEventListener('click', loadTpl);
 $('tpquick').addEventListener('click', loadTpl);
 function listenTpl() {
-  db.doc('meta/standard').onSnapshot(s => { tpl = s.exists ? cleanTpl(s.data()) : null; drawTpl(); draw(); }, () => {});
+  unsubs.push(db.doc('meta/standard').onSnapshot(s => { tpl = s.exists ? cleanTpl(s.data()) : null; drawTpl(); draw(); }, () => {}));
 }
 const delb = $('delb');
 let delT = 0;
@@ -1603,6 +1721,321 @@ $('bkfile').addEventListener('change', async () => {
   else toast('Sve iz kopije već je na popisu.');
 });
 
+/* ---------- kućanstvo: switch, members, bundles sent for approval ---------- */
+const KUC_KEY = 'kupovina.kuc';
+const TAGS = ['mama', 'tata', 'sin', 'kći', 'brat', 'sestra', 'baka', 'djed', 'partner', 'partnerica', 'susjed', 'susjeda', 'cimer', 'cimerica'];
+const saveKuc = () => { try { if (kuc) localStorage.setItem(KUC_KEY, JSON.stringify(kuc)); else localStorage.removeItem(KUC_KEY); } catch (e) {} };
+const isOwner = () => !!kuc && kuc.owner === kuc.uid;
+const memberOf = uid => hh && hh.members.find(m => m.uid === uid);
+function who(uid) {
+  if (kuc && uid === kuc.uid) return 'ti';
+  const m = memberOf(uid);
+  if (!m) return 'bivši član';
+  return m.tag ? cap(m.tag) + (m.name && fold(m.name) !== fold(m.tag) ? ' (' + m.name + ')' : '') : m.name;
+}
+const nStv = n => n + (n === 1 ? ' stvar' : ' stvari');
+const plain = b => { const o = Object.assign({}, b); delete o.id; return o; };
+const serverAt = () => /^https?:$/.test(location.protocol) && !window.Capacitor ? location.origin : ''; // the web app is served by the server itself; the Android app has to be told the address
+async function api(method, path, body, base) {
+  const h = { 'Content-Type': 'application/json' };
+  if (kuc && !base) h.Authorization = 'Bearer ' + kuc.token;
+  const r = await fetch((base || kuc.url) + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || String(r.status)), { status: r.status });
+  return j;
+}
+// two-tap confirm for buttons the cards re-render: identity by key, not by element
+const armed = { key: '', btn: null, t: 0 };
+function disarmB() { clearTimeout(armed.t); const b = armed.btn; armed.key = ''; armed.btn = null; if (b && b.isConnected) { b.classList.remove('arm'); if (b.dataset.t0) b.textContent = b.dataset.t0; } }
+function arm(btn, text, key) {
+  key = key || btn.id;
+  if (armed.key === key) { disarmB(); return true; }
+  disarmB();
+  armed.key = key; armed.btn = btn; btn.dataset.t0 = btn.textContent; btn.classList.add('arm'); btn.textContent = text;
+  armed.t = setTimeout(disarmB, 4000);
+  return false;
+}
+
+function setMode(m) {
+  if (m === 'kuc' && !remote) { openHH(); return; }
+  mode = m;
+  try { localStorage.setItem('kupovina.mode', m); } catch (e) {}
+  for (const [id, on] of [['segm', m === 'moj'], ['segk', m === 'kuc']]) { $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', String(on)); }
+  $('hhb').hidden = !kuc;
+  if (m === 'moj') { note('kq'); note('klive'); }
+  useDb(m === 'kuc' ? remote : dbs.moj);
+  inp.placeholder = m === 'kuc' && !isOwner() ? 'Dodaj za slanje, npr. jaja' : 'Dodaj, npr. jaja ili 2 kruh';
+}
+function useDb(d) {
+  for (const u of unsubs) { try { u(); } catch (e) {} }
+  unsubs = [];
+  db = d || null; items = new Map(); for (const k in pend) delete pend[k]; busy.clear(); parked.clear(); got = false; fresh = false; tpl = null; subs = 0; bundles = new Map();
+  if (db) {
+    listen(); listenTpl();
+    if (mode === 'kuc') unsubs.push(db.collection('bundles').onSnapshot(s => { bundles = new Map(s.docs.filter(x => x.exists && x.data() && Array.isArray(x.data().items)).map(x => [x.id, Object.assign({ id: x.id }, x.data())])); drawBund(); }, () => {}));
+  }
+  drawTpl(); draw(); drawBund(); refreshSug();
+}
+let liveT = 0;
+function remoteState(st) {
+  if (st.gone) { toast('Više nisi u ovom kućanstvu.'); forgetKuc(); return; }
+  if (st.rejected) toast('Poslužitelj nije prihvatio jednu promjenu; popis je osvježen.');
+  if (st.members) loadHH();
+  if (mode !== 'kuc' || !('live' in st)) return;
+  note('kq', st.queued ? 'Nema veze — ' + st.queued + (st.queued === 1 ? ' promjena čeka' : ' promjene čekaju') + ' slanje. Poslat će se same kad se veza vrati.' : '');
+  clearTimeout(liveT);
+  if (st.live) note('klive');
+  else liveT = setTimeout(() => { if (mode === 'kuc') note('klive', 'Nema veze s poslužiteljem — ovo je zadnje poznato stanje zajedničkog popisa.'); }, 6000);
+}
+function startRemote() {
+  if (remote) remote.close();
+  remote = remoteDb(kuc, remoteState);
+  loadHH();
+}
+async function loadHH() {
+  if (!kuc) return;
+  try { hh = await api('GET', '/api/h/' + kuc.hid); kuc.owner = hh.owner; kuc.name = hh.name; saveKuc(); }
+  catch (e) { if (e.status === 401) { const nm = kuc.name; forgetKuc(); toast('Više nisi u kućanstvu „' + nm + '”.'); return; } }
+  if ($('hhd').open) renderHH();
+  $('hhb').hidden = !kuc;
+  inp.placeholder = mode === 'kuc' && !isOwner() ? 'Dodaj za slanje, npr. jaja' : 'Dodaj, npr. jaja ili 2 kruh';
+  drawBund(); draw();
+}
+function forgetKuc() {
+  if (remote) remote.close();
+  remote = null;
+  if (kuc) { try { localStorage.removeItem(KUC_KEY + '.cache.' + kuc.hid); localStorage.removeItem(KUC_KEY + '.q.' + kuc.hid); } catch (e) {} }
+  kuc = null; hh = null; saveKuc();
+  if (mode === 'kuc') setMode('moj'); else { $('hhb').hidden = true; drawBund(); }
+  if ($('hhd').open) renderHH();
+}
+
+/* the dialog */
+$('hhtag').innerHTML = TAGS.map(t => '<option value="' + t + '">' + t + '</option>').join('') + '<option value="*">drugo…</option>';
+$('hhtag').addEventListener('change', () => { $('hhtagxf').hidden = $('hhtag').value !== '*'; if ($('hhtag').value === '*') $('hhtagx').focus(); });
+let hhKind = 'join';
+const hhErr = t => { $('hherr').textContent = t; $('hherr').hidden = !t; };
+function pickKind(k) {
+  hhKind = k;
+  $('hhpick').hidden = true; $('hhform').hidden = false; $('hhxrow').hidden = true;
+  $('hhcodef').hidden = k !== 'join'; $('hhnamef').hidden = k !== 'make';
+  $('hhurlf').hidden = !!serverAt() && !$('hhurl').value;
+  $('hhok').textContent = k === 'join' ? 'Pridruži se' : 'Napravi kućanstvo';
+  hhErr('');
+  setTimeout(() => $(k === 'join' ? 'hhcode' : 'hhname').focus(), 50);
+}
+function openHH() { renderHH(); show('hhd'); }
+function renderHH() {
+  const inn = !!kuc;
+  $('hhnone').hidden = inn; $('hhin').hidden = !inn; $('hhxrow').hidden = inn || !$('hhform').hidden;
+  if (!inn) {
+    $('hhh').textContent = 'Kućanstvo';
+    if (!$('hhurl').value) { let u = serverAt(); try { u = u || JSON.parse(localStorage.getItem('kupovina.kuc.url') || '""'); } catch (e) {} $('hhurl').value = u; }
+    return;
+  }
+  const own = isOwner();
+  $('hhh').textContent = 'Kućanstvo ' + kuc.name;
+  $('hhinfo').textContent = own ? 'Ti si glavni član: što drugi pošalju, ti odobravaš i tek onda ide na zajednički popis.' : 'Glavni član je ' + (hh ? who(hh.owner) : '…') + '. Što dodaš ovdje, ide na odobrenje; vlastiti popis „Moj popis” ostaje samo tvoj.';
+  const ul = $('hhmem');
+  ul.innerHTML = '';
+  for (const m of hh ? hh.members : []) {
+    const li = document.createElement('li'), me = m.uid === kuc.uid, canEdit = own || me;
+    li.innerHTML = '<span><b></b><small></small></span>';
+    li.querySelector('b').textContent = m.name;
+    li.querySelector('small').textContent = [m.tag, m.uid === hh.owner ? 'glavni član' : '', me ? 'ti' : ''].filter(Boolean).join(' · ');
+    if (canEdit) {
+      const sel = document.createElement('select');
+      sel.dataset.tag = m.uid; sel.setAttribute('aria-label', 'Tko je ' + m.name);
+      const opts = TAGS.includes(m.tag) || !m.tag ? TAGS : [m.tag].concat(TAGS);
+      sel.innerHTML = '<option value="">—</option>' + opts.map(t => '<option' + (t === m.tag ? ' selected' : '') + '>' + esc(t) + '</option>').join('');
+      li.append(sel);
+    }
+    if (own && m.uid !== hh.owner) { const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.dataset.rm = m.uid; x.textContent = '×'; x.setAttribute('aria-label', 'Makni iz kućanstva: ' + m.name); li.append(x); }
+    ul.append(li);
+  }
+  $('hhcodev').textContent = hh ? hh.code : '…';
+  $('hhlink').textContent = hh ? 'Poveznica: ' + inviteLink() : 'Učitavam…';
+  $('hhnewcode').hidden = !own;
+  $('hhqr').innerHTML = hh && kuc.qr ? '<img alt="QR kod pozivnice" src="' + esc(kuc.url + '/api/h/' + kuc.hid + '/qr.svg?t=' + encodeURIComponent(kuc.token) + '&c=' + hh.code) + '">' : '';
+  const me = memberOf(kuc.uid), topic = me && me.ntfy;
+  $('hhpushp').textContent = topic ? (own ? 'Mobitel ti javlja kad netko pošalje stvari na odobrenje, i kad je aplikacija zatvorena.' : 'Mobitel ti javlja kad glavni član odobri ili odbije tvoje stvari, i kad je aplikacija zatvorena.') : (own ? 'Da ti mobitel javi kad netko pošalje stvari na odobrenje, i kad je aplikacija zatvorena.' : 'Da ti mobitel javi kad glavni član odobri tvoje stvari, i kad je aplikacija zatvorena.') + ' Ide preko besplatne aplikacije ntfy, bez računa.';
+  $('hhpushsteps').hidden = !topic;
+  if (topic) $('hhpusha').href = (kuc.ntfy || 'https://ntfy.sh') + '/' + topic;
+  $('hhpushon').textContent = topic ? 'Isključi obavijesti' : 'Uključi obavijesti';
+  $('hhpushtest').hidden = !topic;
+  $('hhleave').textContent = own ? 'Obriši kućanstvo' : 'Napusti kućanstvo';
+  $('hhleavep').textContent = own ? 'Brisanje miče zajednički popis svim članovima i ne može se poništiti. Vlastiti popisi ostaju.' : 'Tvoj vlastiti popis ostaje. Vratiti se možeš kodom.';
+  disarmB();
+}
+const inviteLink = () => kuc.url + '/j/' + hh.code;
+$('segm').addEventListener('click', () => setMode('moj'));
+$('segk').addEventListener('click', () => setMode('kuc'));
+$('hhb').addEventListener('click', openHH);
+$('hhgojn').addEventListener('click', () => pickKind('join'));
+$('hhgomk').addEventListener('click', () => pickKind('make'));
+$('hhback').addEventListener('click', () => { $('hhform').hidden = true; $('hhpick').hidden = false; $('hhxrow').hidden = false; });
+for (const id of ['hhx', 'hhx2']) $(id).addEventListener('click', () => hide('hhd'));
+$('hhd').addEventListener('close', () => { disarmB(); $('hhform').hidden = true; $('hhpick').hidden = false; });
+function baseUrl() { let u = ($('hhurl').value || serverAt()).trim().replace(/\/+$/, ''); if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; return u; }
+$('hhok').addEventListener('click', async () => {
+  hhErr('');
+  const name = $('hhme').value.trim(), tag = ($('hhtag').value === '*' ? $('hhtagx').value : $('hhtag').value).trim();
+  let url = baseUrl(), code = '';
+  if (hhKind === 'join') {
+    const raw = $('hhcode').value.trim(), m = /^(https?:\/\/[^/\s]+)\/j\/([a-z0-9]{6})\b/i.exec(raw);
+    if (m) { url = m[1]; code = m[2]; } else code = raw.replace(/\s/g, '');
+    if (!/^[a-z0-9]{6}$/i.test(code)) { hhErr('Kod ima 6 znakova, npr. MGGQ8N. Može i cijela poveznica iz pozivnice.'); $('hhcode').focus(); return; }
+  } else if (!$('hhname').value.trim()) { hhErr('Daj kućanstvu ime, npr. Šimičići.'); $('hhname').focus(); return; }
+  if (!name) { hhErr('Upiši svoje ime, da te ostali prepoznaju.'); $('hhme').focus(); return; }
+  if (!url) { $('hhurlf').hidden = false; hhErr('Upiši adresu poslužitelja.'); $('hhurl').focus(); return; }
+  $('hhok').disabled = true;
+  try {
+    const r = hhKind === 'join' ? await api('POST', '/api/join', { code, name, tag }, url) : await api('POST', '/api/households', { name: $('hhname').value.trim(), member: { name, tag } }, url);
+    const ping = await api('GET', '/api/ping', null, url).catch(() => ({}));
+    kuc = { url, hid: r.hid, uid: r.uid, token: r.token, name: r.name, owner: hhKind === 'join' ? '' : r.uid, qr: !!ping.qr, ntfy: ping.ntfy || '' };
+    saveKuc();
+    try { localStorage.setItem('kupovina.kuc.url', JSON.stringify(url)); } catch (e) {}
+    startRemote();
+    setMode('kuc');
+    renderHH();
+    toast(hhKind === 'join' ? 'Sad si u kućanstvu „' + r.name + '”.' : 'Kućanstvo „' + r.name + '” je napravljeno. Pozovi ostale kodom ' + r.code + '.');
+  } catch (e) {
+    if (e.status === 404 && hhKind === 'join') hhErr('Nema kućanstva s tim kodom. Provjeri znakove ili zatraži novu pozivnicu.');
+    else { $('hhurlf').hidden = false; hhErr('Poslužitelj se ne javlja na ' + url + '. Provjeri adresu i internet.'); }
+  } finally { $('hhok').disabled = false; }
+});
+$('hhmem').addEventListener('change', async e => {
+  const sel = e.target.closest('select[data-tag]');
+  if (!sel) return;
+  try { await api('PATCH', '/api/h/' + kuc.hid + '/members/' + sel.dataset.tag, { tag: sel.value }); await loadHH(); }
+  catch (err) { toast('Nije spremljeno. Pokušaj ponovno.'); }
+});
+$('hhmem').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-rm]');
+  if (!b || !arm(b, 'Sigurno?', 'rm:' + b.dataset.rm)) return;
+  const m = memberOf(b.dataset.rm);
+  try { await api('DELETE', '/api/h/' + kuc.hid + '/members/' + b.dataset.rm); await loadHH(); toast('Maknuto iz kućanstva: ' + (m ? m.name : '')); }
+  catch (err) { toast('Nije uspjelo. Pokušaj ponovno.'); }
+});
+$('hhpushon').addEventListener('click', async () => {
+  const me = memberOf(kuc.uid);
+  if (!me) return;
+  const on = !me.ntfy;
+  // the topic is the phone's secret address at ntfy: random, never shown to other members
+  const topic = on ? 'popis-' + [...crypto.getRandomValues(new Uint8Array(12))].map(b => 'abcdefghijklmnopqrstuvwxyz234567'[b & 31]).join('') : '';
+  try { await api('PATCH', '/api/h/' + kuc.hid + '/members/' + kuc.uid, { ntfy: topic }); await loadHH(); if (on) toast('Sad još pretplata u aplikaciji ntfy — koraci su ispod.'); else toast('Obavijesti su isključene.'); }
+  catch (e) { toast('Nije uspjelo. Pokušaj ponovno.'); }
+});
+$('hhpushtest').addEventListener('click', async () => {
+  try { await api('POST', '/api/h/' + kuc.hid + '/members/' + kuc.uid + '/test'); toast('Poslano. Ako ne stigne za minutu, provjeri pretplatu u ntfy.'); }
+  catch (e) { toast('Nije uspjelo. Pokušaj ponovno.'); }
+});
+$('hhnewcode').addEventListener('click', async () => {
+  if (!arm($('hhnewcode'), 'Stari kod prestaje vrijediti. Sigurno?')) return;
+  try { const r = await api('POST', '/api/h/' + kuc.hid + '/code'); hh.code = r.code; renderHH(); toast('Novi kod: ' + r.code); }
+  catch (e) { toast('Nije uspjelo. Pokušaj ponovno.'); }
+});
+$('hhshare').addEventListener('click', async () => {
+  if (!hh) return;
+  const t = 'Pridruži se našem popisu za kupovinu „' + kuc.name + '”: otvori ' + inviteLink() + ' ili u aplikaciji odaberi Kućanstvo → Pridruži se i upiši kod ' + hh.code + '.';
+  try {
+    if (navigator.share) await navigator.share({ text: t });
+    else { await navigator.clipboard.writeText(t); toast('Pozivnica je kopirana. Zalijepi je u poruku.'); }
+  } catch (e) { if (!e || e.name !== 'AbortError') { $('cpt').value = t; show('cpd'); $('cpt').select(); } }
+});
+$('hhleave').addEventListener('click', async () => {
+  if (!arm($('hhleave'), 'Sigurno? Dodirni opet')) return;
+  const nm = kuc.name, own = isOwner();
+  try { await api('DELETE', own ? '/api/h/' + kuc.hid : '/api/h/' + kuc.hid + '/members/' + kuc.uid); }
+  catch (e) { if (e.status !== 401 && e.status !== 404) { toast('Nema veze — pokušaj ponovno kad veza proradi.'); return; } }
+  forgetKuc();
+  hide('hhd');
+  toast(own ? 'Kućanstvo „' + nm + '” je obrisano.' : 'Više nisi u kućanstvu „' + nm + '”.');
+});
+
+/* bundles: what members send to the main member */
+const entryOf = b => Object.assign(tplEntry(clean('x', b)), { bought: b.done === true });
+async function draftAdd(body) {
+  const e = entryOf(body), mine = [...bundles.values()].filter(b => b.from === kuc.uid);
+  if (mine.some(b => (b.status === 'draft' || b.status === 'pending') && b.items.some(t => (e.ean && t.ean === e.ean) || normName(t.name) === normName(e.name)))) { toast('Već čeka slanje: ' + e.name); return null; }
+  const dr = mine.find(b => b.status === 'draft');
+  if (dr) await db.doc('bundles/' + dr.id).update({ items: dr.items.concat([e]) });
+  else await db.collection('bundles').doc().set({ from: kuc.uid, status: 'draft', at: Date.now(), items: [e] });
+  toast((e.bought ? 'Zabilježeno kao kupljeno, za slanje: ' : 'Spremno za slanje: ') + e.name);
+  return null;
+}
+async function acceptBundle(b, picks) {
+  const made = [];
+  let i = 0;
+  for (const t of b.items) {
+    const k = i++;
+    if (!picks.includes(k)) continue;
+    const body = Object.assign(tplEntry(t), { done: !!t.bought, doneBy: t.bought ? b.from : '', added: true, ord: Date.now() + k, src: 'kucanstvo', by: b.from });
+    const dup = findDup(body.name, body.ean, body.br);
+    if (dup) { if (dup.done && !t.bought) patch(dup.id, { done: false, doneBy: '' }); continue; }
+    if (!body.ean && !body.pc && (D.st === 'base' || D.st === 'all')) { const ty = typical(body.q || body.name, body.br); if (ty) body.tp = ty.c; }
+    const ref = db.collection('items').doc();
+    await ref.set(body);
+    made.push(ref.id);
+  }
+  await db.doc('bundles/' + b.id).update({ status: 'accepted', at: Date.now(), n: made.length });
+  toast('Dodano od ' + who(b.from) + ': ' + nArt(made.length), 'Poništi', async () => { for (const id of made) await remove(id, true); db.doc('bundles/' + b.id).update({ status: 'pending' }).catch(() => {}); });
+}
+const chip = (t, btn) => '<span class="chip2">' + esc(t.name) + (t.n > 1 ? ' × ' + t.n : '') + (t.bought ? ' <small>(kupljeno)</small>' : '') + btn + '</span>';
+function drawBund() {
+  const box = $('bund');
+  if (mode !== 'kuc' || !kuc || !db) { box.hidden = true; box.innerHTML = ''; $('segn').hidden = true; return; }
+  const own = isOwner(), all = [...bundles.values()].sort((a, b) => (a.at || 0) - (b.at || 0));
+  const waiting = all.filter(b => b.status === 'pending');
+  $('segn').hidden = !(own && waiting.length); $('segn').textContent = waiting.length;
+  const parts = [];
+  if (own) {
+    for (const b of waiting) parts.push('<section class="bc" data-b="' + esc(b.id) + '"><h4>' + esc(who(b.from)) + ' šalje ' + nStv(b.items.length) + '</h4>' +
+      b.items.map((t, i) => '<label class="ck"><input type="checkbox" data-i="' + i + '" checked><span>' + esc(t.name) + (t.n > 1 ? ' × ' + t.n : '') + ((t.br || t.qty || t.bought) ? '<br><small>' + esc([t.br, t.qty, t.bought ? 'već kupljeno' : ''].filter(Boolean).join(' · ')) + '</small>' : '') + '</span></label>').join('') +
+      '<div class="row2"><button class="pb" type="button" data-acc>Dodaj odabrano na popis</button><button class="gb" type="button" data-dec>Odbij</button></div></section>');
+    for (const b of all) if ((b.status === 'accepted' || b.status === 'declined') && Date.now() - (b.at || 0) > 7 * 864e5) db.doc('bundles/' + b.id).delete().catch(() => {}); // old receipts go away
+  }
+  for (const b of all.filter(b => b.from === kuc.uid)) {
+    if (b.status === 'draft' && b.items.length) parts.push('<section class="bc" data-b="' + esc(b.id) + '"><h4>Za slanje: ' + nStv(b.items.length) + '</h4><p class="dk">Dodaj što treba, pa pošalji sve odjednom glavnom članu na odobrenje.</p><div class="chips">' +
+      b.items.map((t, i) => chip(t, '<button type="button" class="x" data-rm="' + i + '" aria-label="Makni: ' + esc(t.name) + '">×</button>')).join('') + '</div><div class="row2"><button class="pb" type="button" data-send>Pošalji</button></div></section>');
+    else if (b.status === 'pending') parts.push('<section class="bc" data-b="' + esc(b.id) + '"><h4>Poslano, čeka odobrenje: ' + nStv(b.items.length) + '</h4><p class="dk">Ako nešto od toga kupiš u međuvremenu, označi „kupljeno” i neće ići na popis.</p><div class="chips">' +
+      b.items.map((t, i) => chip(t, '<button type="button" data-bought="' + i + '">kupljeno</button>')).join('') + '</div><div class="row2"><button class="gb" type="button" data-pull>Povuci sve</button></div></section>');
+    else if (b.status === 'accepted') parts.push('<section class="bc" data-b="' + esc(b.id) + '"><p>✓ Odobreno: ' + nStv(b.n != null ? b.n : b.items.length) + ' je na zajedničkom popisu.</p><div class="row2"><button class="gb" type="button" data-ok>U redu</button></div></section>');
+    else if (b.status === 'declined') parts.push('<section class="bc" data-b="' + esc(b.id) + '"><p>Nije dodano na popis: ' + esc(b.items.map(t => t.name).join(', ')) + '.</p><div class="row2"><button class="gb" type="button" data-ok>U redu</button></div></section>');
+  }
+  box.innerHTML = parts.join('');
+  box.hidden = !parts.length;
+}
+$('bund').addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const sec = b.closest('[data-b]'), bun = sec && bundles.get(sec.dataset.b);
+  if (!bun || !canWrite()) return;
+  const d = b.dataset, path = 'bundles/' + bun.id;
+  try {
+    if ('acc' in d) {
+      const picks = [...sec.querySelectorAll('input[data-i]:checked')].map(x => +x.dataset.i);
+      if (!picks.length) { toast('Odaberi barem jednu stvar, ili odbij sve.'); return; }
+      await acceptBundle(bun, picks);
+    } else if ('dec' in d) {
+      if (!arm(b, 'Sigurno? Dodirni opet', 'dec:' + bun.id)) return;
+      await db.doc(path).update({ status: 'declined', at: Date.now() });
+      toast('Odbijeno: ' + nStv(bun.items.length), 'Poništi', () => db.doc(path).update({ status: 'pending' }).catch(() => {}));
+    } else if ('send' in d) {
+      await db.doc(path).update({ status: 'pending', at: Date.now() });
+      toast('Poslano na odobrenje: ' + nStv(bun.items.length), 'Poništi', () => db.doc(path).update({ status: 'draft' }).catch(() => {}));
+    } else if ('rm' in d || 'bought' in d) {
+      const i = +(d.rm != null ? d.rm : d.bought), t = bun.items[i], rest = bun.items.filter((_, j) => j !== i);
+      if (rest.length) await db.doc(path).update({ items: rest }); else await db.doc(path).delete();
+      toast(('bought' in d ? 'Kupljeno, neće na popis: ' : 'Maknuto: ') + t.name, 'Poništi', () => db.doc(path).set(plain(bun)).catch(() => {}));
+    } else if ('pull' in d) {
+      if (!arm(b, 'Sigurno? Dodirni opet', 'pull:' + bun.id)) return;
+      await db.doc(path).delete();
+      toast('Povučeno: ' + nStv(bun.items.length), 'Poništi', () => db.doc(path).set(plain(bun)).catch(() => {}));
+    } else if ('ok' in d) await db.doc(path).delete();
+  } catch (err) { toast('Nije uspjelo. Pokušaj ponovno.'); }
+});
+
 /* ---------- storage: this phone (localStorage, same API shape the artifact database had) ---------- */
 // shortcut: the whole list is one JSON blob, fine under ~1000 items; a shared list later means a server adapter with this same API
 const DBKEY = 'kupovina.db';
@@ -1633,6 +2066,76 @@ function localDb() {
   };
 }
 
+/* ---------- storage: the household server (same API; writes queue in localStorage until the server takes them) ---------- */
+function remoteDb(k, onState) {
+  const CK = KUC_KEY + '.cache.' + k.hid, QK = KUC_KEY + '.q.' + k.hid;
+  const load = (key, dflt) => { try { return JSON.parse(localStorage.getItem(key)) || dflt; } catch (e) { return dflt; } };
+  const cache = load(CK, { rev: 0, docs: {} });
+  let queue = load(QK, []), live = false, es = null, sending = false, reT = 0, closed = false;
+  const subs = new Set();
+  const save = () => { try { localStorage.setItem(CK, JSON.stringify(cache)); localStorage.setItem(QK, JSON.stringify(queue)); } catch (e) {} };
+  const state = extra => onState(Object.assign({ live, queued: queue.length }, extra || {}));
+  const emit = () => { for (const f of [...subs]) f(); state(); };
+  const dsnap = (id, d) => ({ id, exists: d !== undefined, data: () => d, metadata: { fromCache: !live } });
+  const apply = op => { const d = cache.docs; if (op.op === 'set') d[op.path] = op.body; else if (op.op === 'update') { if (d[op.path]) Object.assign(d[op.path], op.body); } else delete d[op.path]; };
+  const hdr = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k.token };
+  async function flushQ() {
+    if (sending || !queue.length || closed) return;
+    sending = true;
+    try {
+      while (queue.length && !closed) {
+        const batch = queue.slice(0, 50);
+        const r = await fetch(k.url + '/api/h/' + k.hid + '/ops', { method: 'POST', headers: hdr, body: JSON.stringify({ ops: batch }) });
+        if (r.status === 401) { queue = []; save(); onState({ gone: true }); return; }
+        if (r.status >= 400 && r.status < 500) { queue.splice(0, batch.length); save(); onState({ rejected: true }); cache.rev = 0; connect(); continue; } // the server knows better: fetch everything again
+        if (!r.ok) throw new Error('http ' + r.status);
+        queue.splice(0, batch.length); save();
+      }
+    } catch (e) { /* no connection: the queue waits for the next try */ }
+    finally { sending = false; }
+    emit();
+  }
+  function connect() {
+    if (closed) return;
+    if (es) es.close();
+    clearTimeout(reT);
+    es = new EventSource(k.url + '/api/h/' + k.hid + '/events?since=' + cache.rev + '&t=' + encodeURIComponent(k.token));
+    es.onmessage = ev => {
+      const m = JSON.parse(ev.data);
+      for (const d of m.docs) { if (d.body === null) delete cache.docs[d.path]; else cache.docs[d.path] = d.body; }
+      cache.rev = m.rev; live = true; save(); emit();
+      if (!m.docs.length) onState({ members: true }); // somebody joined, left or got a new tag
+      flushQ();
+    };
+    es.onerror = () => { es.close(); live = false; emit(); reT = setTimeout(connect, 4000 + Math.random() * 4000); }; // reconnect from our own revision, not EventSource's
+  }
+  const wake = () => { if (closed) return; if (!es || es.readyState === 2) connect(); flushQ(); };
+  addEventListener('online', wake);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+  const iv = setInterval(() => { if (queue.length) flushQ(); }, 15000);
+  connect(); flushQ();
+  const ref = (c, id) => {
+    const p = c + '/' + id;
+    const push = async op => { apply(op); queue.push(op); save(); emit(); flushQ(); };
+    return {
+      id,
+      set: body => push({ op: 'set', path: p, body: JSON.parse(JSON.stringify(body)) }),
+      update: async fields => { if (!cache.docs[p]) throw { code: 'invalid_argument', message: 'no ' + p }; return push({ op: 'update', path: p, body: JSON.parse(JSON.stringify(fields)) }); },
+      delete: () => push({ op: 'delete', path: p }),
+      onSnapshot: next => { const f = () => next(dsnap(id, cache.docs[p])); subs.add(f); f(); return () => subs.delete(f); }
+    };
+  };
+  const docsOf = c => Object.keys(cache.docs).filter(x => x.startsWith(c + '/')).sort().map(x => dsnap(x.slice(c.length + 1), cache.docs[x]));
+  return {
+    collection: c => ({
+      doc: id => ref(c, id || Date.now().toString(36) + Math.random().toString(36).slice(2, 8)),
+      onSnapshot: next => { const f = () => next({ docs: docsOf(c), metadata: { fromCache: !live } }); subs.add(f); f(); return () => subs.delete(f); }
+    }),
+    doc: p => { const i = p.indexOf('/'); return ref(p.slice(0, i), p.slice(i + 1)); },
+    close: () => { closed = true; clearTimeout(reT); clearInterval(iv); if (es) es.close(); }
+  };
+}
+
 /* ---------- db subscription ---------- */
 const slow = setTimeout(() => {
   if (!fresh && !dead) note('slow', got ? 'Nema veze — popis možda nije najnoviji. Promjene će se spremiti kad se veza vrati.' : 'Popis se sporo učitava. Provjeri internet — učitat će se sam čim veza proradi.');
@@ -1647,14 +2150,14 @@ function onSnap(snap) {
 }
 function listen() {
   subs++;
-  db.collection('items').onSnapshot(onSnap, err => {
+  unsubs.push(db.collection('items').onSnapshot(onSnap, err => {
     if (soft(err) && subs < 4) { note('slow', 'Veza je slaba — pokušavam ponovno…'); setTimeout(listen, 4000 + Math.random() * 3000); return; }
     clearTimeout(slow);
     note('slow');
     dead = 'Popis se trenutno ne može učitati. Zatvori ga i otvori ponovno.';
     note('dead', dead);
     draw();
-  });
+  }));
 }
 let d = null;
 try { localStorage.getItem(DBKEY); d = localDb(); } catch (e) { d = null; }
@@ -1664,9 +2167,15 @@ if (!d) {
   dead = 'Popis se ne može otvoriti na ovom mobitelu. Isključi privatni način ili oslobodi prostor, pa otvori aplikaciju ponovno.';
   note('dead', dead);
 } else {
-  db = d;
-  listen();
-  listenTpl();
+  dbs.moj = d;
+  try { kuc = JSON.parse(localStorage.getItem(KUC_KEY)) || null; } catch (e) { kuc = null; }
+  if (kuc && !(kuc.url && kuc.hid && kuc.token && kuc.uid)) kuc = null;
+  if (kuc) startRemote();
+  let m0 = 'moj';
+  try { m0 = localStorage.getItem('kupovina.mode') || 'moj'; } catch (e) {}
+  setMode(kuc && m0 === 'kuc' ? 'kuc' : 'moj');
+  const jm = /^\/j\/([A-Za-z0-9]{6})$/.exec(location.pathname); // invite link: open the join form with the code filled in
+  if (jm) { try { history.replaceState(null, '', '/'); } catch (e) {} if (kuc) toast('Već si u kućanstvu „' + kuc.name + '”.'); else { $('hhcode').value = jm[1].toUpperCase(); openHH(); pickKind('join'); } }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
 if ('serviceWorker' in navigator && !window.Capacitor) navigator.serviceWorker.register('sw.js').catch(() => {}); // the Android app has its files built in
