@@ -111,6 +111,12 @@ h1{flex:1;margin:0;font-size:clamp(22px,6.5vw,30px);font-weight:800;line-height:
 <button class="pb" id="addb" type="submit">Dodaj</button>
 </form>
 <ul class="sug" id="sug" hidden></ul>
+<div class="selrow" id="selrow"><button class="gb" id="selb" type="button">Odaberi stavke</button></div>
+<div id="selbar" hidden>
+<div class="selhead"><button class="gb" id="selall" type="button">Označi sve</button><span id="seln">0 odabrano</span><button class="pb" id="selx" type="button">Gotovo</button></div>
+<div class="row2"><button class="gb" id="selcopy" type="button">Kopiraj u Kućanstvo</button><button class="gb" id="selmove" type="button">Premjesti u Kućanstvo</button></div>
+<div class="row2"><button class="gb danger" id="seldel" type="button">Obriši odabrano</button></div>
+</div>
 
 <style>
 .bc{margin-top:14px;padding:12px 14px;border:2px solid var(--pen);border-radius:14px;background:var(--soft)}
@@ -135,15 +141,19 @@ h1{flex:1;margin:0;font-size:clamp(22px,6.5vw,30px);font-weight:800;line-height:
 #list ul{list-style:none;margin:0;padding:0}
 .it{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
 .tk{flex:1;display:flex;align-items:center;gap:14px;min-height:66px;padding:10px 2px;border:0;background:none;text-align:left;-webkit-user-select:none;user-select:none}
-.bx{flex:none;position:relative;width:30px;height:30px;border:2.5px solid var(--pen);border-radius:50%;transition:background .15s}
-.on .bx{background:var(--ok);border-color:var(--ok)}
-.on .bx::after{content:"";position:absolute;left:8px;top:3px;width:7px;height:14px;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.sb2{flex:none;position:relative;display:none;width:26px;height:26px;border:2px solid var(--pen);border-radius:7px}
+body.sel .sb2{display:block}
+.it.sel .sb2{background:var(--pen)}
+.it.sel .sb2::after{content:"";position:absolute;left:7px;top:2px;width:6px;height:12px;border:solid var(--bg);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.ok2{flex:none;position:relative;width:26px;height:26px;visibility:hidden}
+.ok2::after{content:"";position:absolute;left:8px;top:1px;width:8px;height:16px;border:solid var(--ok);border-width:0 3.5px 3.5px 0;transform:rotate(45deg)}
+.on .ok2{visibility:visible}
 .tx{display:flex;flex-direction:column;gap:1px}
 .nm{font-size:19px;font-weight:700;overflow-wrap:anywhere}
 .nm em{margin-left:6px;font-style:normal;color:var(--pen)}
 .sb{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
 .nt{font-size:14px;font-weight:700;color:var(--acc)}
-.on .nm{color:var(--mut);text-decoration:line-through;text-decoration-thickness:2px}
+.on .nm,.on .sb{color:var(--mut);text-decoration:line-through;text-decoration-thickness:2px}
 .on .nm em,.on .nt{color:var(--mut)}
 .pc{position:relative;flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:92px;min-height:52px;padding:4px 22px 4px 10px;border:2px solid var(--line);border-radius:12px;background:none}
 .pc::after{content:"";position:absolute;right:9px;top:50%;width:7px;height:7px;border:solid var(--mut);border-width:0 2px 2px 0;transform:translateY(-50%) rotate(-45deg)}
@@ -151,7 +161,12 @@ h1{flex:1;margin:0;font-size:clamp(22px,6.5vw,30px);font-weight:800;line-height:
 .pc small{font-size:13px;color:var(--mut);white-space:nowrap}
 .pc.typ b::before{content:"≈ ";color:var(--mut)}
 .pc.none b{font-size:14px;font-weight:400;color:var(--mut)}
-.on .pc b{color:var(--mut)}
+.on .pc{border-color:var(--ok)}
+.on .pc b,.on .pc small,.on .pc.typ b::before{color:var(--ok)}
+.selrow{margin-top:10px}
+.selhead{display:flex;align-items:center;gap:10px;margin-top:10px}
+#seln{flex:1;text-align:center;font-size:14px;color:var(--mut)}
+#selbar .row2{margin-top:8px}
 .fl{animation:fl 1.4s ease}
 @keyframes fl{0%,35%{background:var(--soft)}100%{background:transparent}}
 .ph{margin:0;padding:28px 4px;color:var(--mut)}
@@ -607,7 +622,8 @@ function dataNote(got, total) {
 
 /* ---------- list state (db) ---------- */
 const list = $('list'), ph = $('ph'), msg = $('msg'), inp = $('nyt'), clrb = $('clrb'), copyb = $('copyb'), sug = $('sug');
-const pend = {}, busy = new Set(), parked = new Set(), rows = new Map(), secs = {}, notes = {};
+const pend = {}, busy = new Set(), parked = new Set(), rows = new Map(), secs = {}, notes = {}, sel = new Set();
+let selOn = false;
 let db = null, items = new Map(), got = false, fresh = false, dead = '', subs = 0, tT = 0, tFn = null, armT = 0, cur = null;
 // kućanstvo (shared list): kuc = this phone's membership, hh = the household as the server last told it, mode = which list is shown
 const dbs = { moj: null };
@@ -655,7 +671,7 @@ function mk(id) {
   const li = document.createElement('li');
   li.className = 'it';
   li.dataset.id = id;
-  li.innerHTML = '<button type="button" class="tk" role="checkbox" aria-checked="false"><span class="bx" aria-hidden="true"></span><span class="tx"><span class="nm"><span></span><em hidden></em></span><span class="sb"></span><span class="nt"></span></span></button><button type="button" class="pc"><b></b><small></small></button>';
+  li.innerHTML = '<button type="button" class="tk" role="checkbox" aria-checked="false"><span class="sb2" aria-hidden="true"></span><span class="tx"><span class="nm"><span></span><em hidden></em></span><span class="sb"></span><span class="nt"></span></span></button><button type="button" class="pc"><b></b><small></small></button><span class="ok2" aria-hidden="true"></span>';
   rows.set(id, li);
   return li;
 }
@@ -663,7 +679,8 @@ const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 function put(li, v, pr) {
   const on = v.done;
   li.classList.toggle('on', on);
-  const tk = li.firstElementChild, pc = li.lastElementChild;
+  li.classList.toggle('sel', sel.has(v.id));
+  const tk = li.firstElementChild, pc = li.children[1];
   tk.setAttribute('aria-checked', String(on));
   const [nm, sb, nt] = tk.lastElementChild.children;
   setText(nm.firstElementChild, v.name);
@@ -718,6 +735,8 @@ function draw() {
     on += c;
   }
   for (const [id, li] of rows) if (!items.has(id)) { li.remove(); rows.delete(id); }
+  for (const id of sel) if (!items.has(id)) sel.delete(id);
+  if (selOn) selBar();
   const all = n > 0 && on === n, loadingPrices = wait > 0 && sum === 0;
   const off = dead && !got;
   setText($('sum'), off ? '—' : !got || loadingPrices ? '…' : (sum ? '≈ ' : '') + eur(sum));
@@ -1668,7 +1687,7 @@ delb.addEventListener('click', async () => {
 let lpT = 0, lpFired = false, lpX = 0, lpY = 0;
 list.addEventListener('pointerdown', e => {
   const tk = e.target.closest('.tk');
-  if (!tk) return;
+  if (!tk || selOn) return;
   lpFired = false; lpX = e.clientX; lpY = e.clientY;
   clearTimeout(lpT);
   lpT = setTimeout(() => { lpFired = true; ghostUntil = Date.now() + 15000; try { if (navigator.vibrate) navigator.vibrate(20); } catch (_) {} openItem(tk.closest('.it').dataset.id); }, 550);
@@ -1685,8 +1704,67 @@ list.addEventListener('click', e => {
   const b = e.target.closest('button');
   const li = b && b.closest('.it');
   if (!li) return;
+  if (selOn) { const id = li.dataset.id; if (sel.has(id)) sel.delete(id); else sel.add(id); draw(); return; }
   if (b.classList.contains('pc')) openItem(li.dataset.id); else toggle(li.dataset.id);
 });
+/* selection mode: pick items, then delete them or copy / move them to the other list */
+function setSel(on) {
+  selOn = on;
+  document.body.classList.toggle('sel', on);
+  $('selbar').hidden = !on; $('selrow').hidden = on;
+  if (!on) sel.clear();
+  draw();
+}
+function selBar() {
+  const n = sel.size, other = mode === 'moj' ? 'Kućanstvo' : 'Moj popis', can = mode === 'moj' ? !!remote : !!dbs.moj;
+  $('seln').textContent = n + ' odabrano';
+  $('selall').textContent = n && n === items.size ? 'Odznači sve' : 'Označi sve';
+  $('selcopy').textContent = 'Kopiraj u ' + other; $('selmove').textContent = 'Premjesti u ' + other;
+  $('selcopy').hidden = $('selmove').hidden = !can;
+  for (const id of ['selcopy', 'selmove', 'seldel']) $(id).disabled = !n;
+}
+$('selb').addEventListener('click', () => setSel(true));
+$('selx').addEventListener('click', () => setSel(false));
+$('selall').addEventListener('click', () => { if (sel.size === items.size) sel.clear(); else for (const id of items.keys()) sel.add(id); draw(); });
+$('seldel').addEventListener('click', async () => {
+  if (!sel.size || !canWrite()) return;
+  if (!arm($('seldel'), 'Sigurno? Dodirni opet')) return;
+  const gone = [];
+  for (const id of [...sel]) {
+    const it = items.get(id);
+    if (!it) continue;
+    const body = Object.assign({}, it.raw, pend[id] || {});
+    delete pend[id]; parked.delete(id);
+    try { await db.doc('items/' + id).delete(); gone.push([id, body]); } catch (e) {}
+  }
+  setSel(false);
+  toast('Obrisano: ' + nArt(gone.length), 'Poništi', async () => { for (const [id, body] of gone) { try { await db.doc('items/' + id).set(body); } catch (e) {} } });
+});
+async function transfer(move) {
+  const ids = [...sel].filter(id => items.has(id));
+  if (!ids.length || !canWrite()) return;
+  const target = mode === 'moj' ? 'kuc' : 'moj', tdb = target === 'kuc' ? remote : dbs.moj, tname = target === 'kuc' ? 'Kućanstvo' : 'Moj popis';
+  if (!tdb) { openHH(); return; }
+  const have = tdb.peek('items').filter(sn => sn.exists).map(sn => clean(sn.id, sn.data()));
+  const there = v => have.some(it => (v.ean && it.ean === v.ean) || (!v.ean && !it.ean && normName(it.name) === normName(v.name) && bkey(it.br || '') === bkey(v.br || '')));
+  const made = [], moved = [];
+  let i = 0, skipped = 0, toApprove = 0;
+  for (const id of ids) {
+    const v = view(items.get(id));
+    const body = Object.assign(tplEntry(v), { done: false, added: true, ord: Date.now() + i++, src: 'kopija' });
+    if (!body.ean && !body.pc && (D.st === 'base' || D.st === 'all')) { const ty = typical(body.q || body.name, body.br); if (ty) body.tp = ty.c; }
+    if (there(v)) skipped++;
+    else if (target === 'kuc' && !isOwner()) { await draftAddTo(remote, body, true); toApprove++; }
+    else { const ref = tdb.collection('items').doc(); await ref.set(body); made.push(ref.id); }
+    if (move) { moved.push([id, Object.assign({}, items.get(id).raw, pend[id] || {})]); delete pend[id]; parked.delete(id); try { await db.doc('items/' + id).delete(); } catch (e) {} }
+  }
+  setSel(false);
+  const n = ids.length - skipped;
+  toast((move ? 'Premješteno u ' : 'Kopirano u ') + tname + ': ' + nArt(n) + (toApprove ? ' (čeka odobrenje)' : '') + (skipped ? ' · već tamo: ' + skipped : '') + '.', 'Poništi',
+    async () => { for (const mid of made) { try { await tdb.doc('items/' + mid).delete(); } catch (e) {} } for (const [id, body] of moved) { try { await db.doc('items/' + id).set(body); } catch (e) {} } });
+}
+$('selcopy').addEventListener('click', () => transfer(false));
+$('selmove').addEventListener('click', () => transfer(true));
 clrb.addEventListener('click', async () => {
   if (!clrb.classList.contains('arm')) {
     clrb.classList.add('arm');
@@ -1808,6 +1886,7 @@ function arm(btn, text, key) {
 
 let screen = 'home';
 function goHome() {
+  if (selOn) setSel(false);
   screen = 'home';
   $('home').hidden = false; $('lview').hidden = true; $('back').hidden = true;
   $('h1t').textContent = 'Popis za kupovinu';
@@ -2065,13 +2144,14 @@ $('hhleave').addEventListener('click', async () => {
 
 /* bundles: what members send to the main member */
 const entryOf = b => Object.assign(tplEntry(clean('x', b)), { bought: b.done === true });
-async function draftAdd(body) {
-  const e = entryOf(body), mine = [...bundles.values()].filter(b => b.from === kuc.uid);
-  if (mine.some(b => (b.status === 'draft' || b.status === 'pending') && b.items.some(t => (e.ean && t.ean === e.ean) || normName(t.name) === normName(e.name)))) { toast('Već čeka slanje: ' + e.name); return null; }
+const draftAdd = body => draftAddTo(db, body, false);
+async function draftAddTo(dbT, body, quiet) {
+  const e = entryOf(body), mine = dbT.peek('bundles').filter(sn => sn.exists && sn.data() && sn.data().from === kuc.uid && Array.isArray(sn.data().items)).map(sn => Object.assign({ id: sn.id }, sn.data()));
+  if (mine.some(b => (b.status === 'draft' || b.status === 'pending') && b.items.some(t => (e.ean && t.ean === e.ean) || normName(t.name) === normName(e.name)))) { if (!quiet) toast('Već čeka slanje: ' + e.name); return null; }
   const dr = mine.find(b => b.status === 'draft');
-  if (dr) await db.doc('bundles/' + dr.id).update({ items: dr.items.concat([e]) });
-  else await db.collection('bundles').doc().set({ from: kuc.uid, status: 'draft', at: Date.now(), items: [e] });
-  toast((e.bought ? 'Zabilježeno kao kupljeno, za slanje: ' : 'Spremno za slanje: ') + e.name);
+  if (dr) await dbT.doc('bundles/' + dr.id).update({ items: dr.items.concat([e]) });
+  else await dbT.collection('bundles').doc().set({ from: kuc.uid, status: 'draft', at: Date.now(), items: [e] });
+  if (!quiet) toast((e.bought ? 'Zabilježeno kao kupljeno, za slanje: ' : 'Spremno za slanje: ') + e.name);
   return null;
 }
 async function acceptBundle(b, picks) {

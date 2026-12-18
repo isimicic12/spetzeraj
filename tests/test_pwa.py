@@ -36,6 +36,19 @@ async def main(URL):
         await page.wait_for_function("[...window.__items.values()].some(d => d.name === 'Jaja')")
         n = await page.evaluate("window.__items.size")
 
+        # selection mode: pick two, delete, undo
+        await page.click("#selb")
+        await page.click("li[data-id='kava'] .tk")
+        await page.click("li[data-id='keksi'] .tk")
+        ok(await page.evaluate("document.querySelector('#seln').textContent") == "2 odabrano" and await page.evaluate("document.querySelector('li[data-id=\"kava\"]').classList.contains('sel')"), "selection mode counts the picked items")
+        await page.click("#seldel")
+        await page.click("#seldel")
+        await page.wait_for_function("!window.__items.has('kava') && !window.__items.has('keksi')")
+        ok(await page.evaluate("document.body.classList.contains('sel')") is False, "delete removes the picked items and leaves selection mode")
+        await page.click("#tb")
+        await page.wait_for_function("window.__items.has('kava') && window.__items.has('keksi')")
+        ok(True, "Poništi brings them back")
+
         # backup file
         await page.click("#setb")
         async with page.expect_download() as dl:
