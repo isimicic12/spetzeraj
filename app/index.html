@@ -114,7 +114,7 @@ h1{flex:1;margin:0;font-size:clamp(22px,6.5vw,30px);font-weight:800;line-height:
 <div class="selrow" id="selrow"><button class="gb" id="selb" type="button">Odaberi stavke</button></div>
 <div id="selbar" hidden>
 <div class="selhead"><button class="gb" id="selall" type="button">Označi sve</button><span id="seln">0 odabrano</span><button class="pb" id="selx" type="button">Gotovo</button></div>
-<div class="row2"><button class="gb" id="selcopy" type="button">Kopiraj u Kućanstvo</button><button class="gb" id="selmove" type="button">Premjesti u Kućanstvo</button></div>
+<div class="row2"><button class="pb" id="selcopy" type="button">Dodaj odabrano u Kućanstvo</button><button class="gb" id="selmove" type="button">Premjesti u Kućanstvo</button></div>
 <div class="row2"><button class="gb danger" id="seldel" type="button">Obriši odabrano</button></div>
 </div>
 
@@ -1716,11 +1716,10 @@ function setSel(on) {
   draw();
 }
 function selBar() {
-  const n = sel.size, other = mode === 'moj' ? 'Kućanstvo' : 'Moj popis', can = mode === 'moj' ? !!remote : !!dbs.moj;
+  const n = sel.size, other = mode === 'moj' ? 'Kućanstvo' : 'Moj popis';
   $('seln').textContent = n + ' odabrano';
   $('selall').textContent = n && n === items.size ? 'Odznači sve' : 'Označi sve';
-  $('selcopy').textContent = 'Kopiraj u ' + other; $('selmove').textContent = 'Premjesti u ' + other;
-  $('selcopy').hidden = $('selmove').hidden = !can;
+  $('selcopy').textContent = 'Dodaj odabrano u ' + other; $('selmove').textContent = 'Premjesti u ' + other;
   for (const id of ['selcopy', 'selmove', 'seldel']) $(id).disabled = !n;
 }
 $('selb').addEventListener('click', () => setSel(true));
@@ -1744,7 +1743,7 @@ async function transfer(move) {
   const ids = [...sel].filter(id => items.has(id));
   if (!ids.length || !canWrite()) return;
   const target = mode === 'moj' ? 'kuc' : 'moj', tdb = target === 'kuc' ? remote : dbs.moj, tname = target === 'kuc' ? 'Kućanstvo' : 'Moj popis';
-  if (!tdb) { openHH(); return; }
+  if (!tdb) { toast('Najprije napravi kućanstvo ili se pridruži, pa pošalji odabrano.'); openHH(); return; } // no dead end: the dialog explains
   const have = tdb.peek('items').filter(sn => sn.exists).map(sn => clean(sn.id, sn.data()));
   const there = v => have.some(it => (v.ean && it.ean === v.ean) || (!v.ean && !it.ean && normName(it.name) === normName(v.name) && bkey(it.br || '') === bkey(v.br || '')));
   const made = [], moved = [];
