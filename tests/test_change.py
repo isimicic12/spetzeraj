@@ -22,6 +22,7 @@ async def main(URL):
         await page.wait_for_timeout(2500)
         print("   milk row before:", (await page.inner_text("li[data-id='mlijeko']")).replace("\n", " | "))
         await page.click("li[data-id='mlijeko'] .pc"); await page.wait_for_selector("#itd[open]")
+        ok(await page.evaluate("document.activeElement.id") != "itn", "opening an item does not focus the name box (no keyboard)")
         print("   change button:", await page.text_content("#itpick"))
         await page.click("#itpick"); await page.wait_for_selector("#itres li")
         sel = await page.evaluate("(() => { const i = document.getElementById('itq'); return [i.value, i.selectionStart, i.selectionEnd]; })()")

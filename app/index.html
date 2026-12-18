@@ -266,7 +266,7 @@ dialog h3{margin:0 0 8px;font-size:21px;overflow-wrap:anywhere}
 <input type="file" id="gal" accept="image/*" multiple hidden>
 <div id="toast" role="status" aria-live="polite" hidden><span id="tt"></span><button id="tb" type="button" hidden>Poništi</button></div>
 
-<dialog id="itd" aria-labelledby="ith">
+<dialog id="itd" aria-labelledby="ith" tabindex="-1">
 <h3 id="ith">Artikl</h3>
 <label class="fld"><span>Naziv</span><input id="itn" type="text" maxlength="80" autocomplete="off"></label>
 <div class="row2" style="margin-top:4px"><button class="gb" type="button" id="itpick">Promijeni u drugi proizvod</button><button class="gb" type="button" id="itgen" hidden>Bilo koja marka</button></div>
@@ -1013,6 +1013,7 @@ function openItem(id, focusName) {
   itemPrice();
   show('itd');
   if (focusName) setTimeout(() => { $('itn').focus(); $('itn').select(); }, 50);
+  else $('itd').focus(); // showModal would focus the name box and pop the keyboard
 }
 function itemView() { const it = items.get(cur.id); return Object.assign({}, it ? view(it) : {}, cur.d, { name: $('itn').value || cur.d.name }); }
 function itemPrice() {
