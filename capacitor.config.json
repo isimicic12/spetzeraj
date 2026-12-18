@@ -2,5 +2,13 @@
   "appId": "hr.popis.kupovina",
   "appName": "Popis za kupovinu",
   "webDir": "app",
-  "android": { "allowMixedContent": false }
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "initialViewportFitValueHint": "cover",
+      "style": "DEFAULT"
+    }
+  }
 }

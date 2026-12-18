@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the app's cream page colour (the bg variable in app/index.html): window and splash background -->
+    <color name="appBg">#FBF6EF</color>
+    <color name="appPen">#A94E2B</color>
+</resources>

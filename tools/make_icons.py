@@ -34,6 +34,26 @@ def png(size):
             + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b""))
 
 
+def splash(w, h):
+    """Cream picture w x h with the terracotta tick in the middle (the launch screen on Android 11 and older)."""
+    BG, side = (0xFB, 0xF6, 0xEF), min(w, h) * 0.5
+    k, ox, oy = 512 / side, (w - side) / 2, (h - side) / 2
+    rows = []
+    for y in range(h):
+        row = bytearray([0])
+        for x in range(w):
+            px, py = (x + 0.5 - ox) * k, (y + 0.5 - oy) * k
+            d = min(seg_dist(px, py, *TICK[i], *TICK[i + 1]) for i in range(2))
+            wgt = max(0.0, min(1.0, (36 - d) / k))
+            row += bytes(round(b + (f - b) * wgt) for b, f in zip(BG, BLUE))
+        rows.append(bytes(row))
+
+    def chunk(t, b):
+        return struct.pack(">I", len(b)) + t + b + struct.pack(">I", zlib.crc32(t + b) & 0xFFFFFFFF)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b""))
+
+
 if __name__ == "__main__":
     for n in (192, 512):
         (APP / f"icon-{n}.png").write_bytes(png(n))
@@ -57,3 +77,7 @@ if __name__ == "__main__" and len(__import__("sys").argv) > 1 and __import__("sy
         (d / "ic_launcher_foreground.png").write_bytes(png(fg))
         TICK[:] = saved
         print("wrote", d)
+    for f in sorted(RES.glob("drawable*/splash.png")):  # keep each file's own size
+        w, h = struct.unpack(">II", f.read_bytes()[16:24])
+        f.write_bytes(splash(w, h))
+        print("wrote", f.relative_to(RES), w, h)

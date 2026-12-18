@@ -67,6 +67,16 @@ is the fallback that always works.
 Push notifications come through the free ntfy app (Trgovina Play): "Uključi obavijesti" in the Kućanstvo
 dialog shows the three steps. Tapping a notification opens this app (`popis://` scheme, see the manifest).
 
+## Edge to edge, system bars, splash
+
+The page draws under the status and navigation bars (`viewport-fit=cover` in index.html; Capacitor's
+SystemBars plugin then reports the real `env(safe-area-inset-*)` values, which the header, the scan dock,
+the toast and the camera dialog already use for their spacing). The bars are transparent; their icon
+colour follows the phone's light or dark theme (`style: DEFAULT`), as does the app. The window background
+and the launch screen are the app's cream (`res/values/colors.xml`, `styles.xml`); the splash pictures for
+Android 11 and older come from `python tools/make_icons.py android`. On a WebView older than Chromium
+140 Capacitor pads the page instead, so the bars show the cream window background there.
+
 ## Known limits (see COUNCIL.md for the rest)
 
 - Prices are frozen at build time. A later step can make the app fetch newer price files from a server
