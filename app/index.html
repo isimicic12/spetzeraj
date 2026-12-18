@@ -317,7 +317,7 @@ dialog h3{margin:0 0 8px;font-size:21px;overflow-wrap:anywhere}
 <div id="hhin" hidden>
 <p id="hhinfo"></p>
 <ul class="mem" id="hhmem"></ul>
-<div class="pbox"><p><b>Pozivnica</b> · kod <b id="hhcodev"></b></p><p class="dk" id="hhlink"></p><div id="hhqr"></div><div class="row2"><button class="gb" type="button" id="hhshare">Podijeli pozivnicu</button><button class="gb" type="button" id="hhnewcode" hidden>Novi kod</button></div></div>
+<div class="pbox"><p><b>Pozivnica</b> · kod <b id="hhcodev"></b></p><p class="dk" id="hhlink"></p><div id="hhqr"></div><div class="row2"><button class="pb" type="button" id="hhshare">Podijeli pozivnicu</button><button class="gb" type="button" id="hhcopy">Kopiraj pozivnicu</button></div><div class="row2"><button class="gb" type="button" id="hhnewcode" hidden>Novi kod</button></div></div>
 <div class="pbox"><p><b>Obavijesti na mobitel</b></p><p class="dk" id="hhpushp"></p><ol class="dk" id="hhpushsteps" hidden style="margin:6px 0 0;padding-left:20px"><li>Instaliraj besplatnu aplikaciju <b>ntfy</b> iz Trgovine Play.</li><li>Otvori <a id="hhpusha" href="#" target="_blank" rel="noopener">ovu poveznicu</a> i u ntfy dodirni <b>Subscribe</b> (Pretplati se).</li><li>Dodirni „Probna obavijest” i provjeri da stigne.</li></ol><div class="row2"><button class="gb" type="button" id="hhpushon">Uključi obavijesti</button><button class="gb" type="button" id="hhpushtest" hidden>Probna obavijest</button></div></div>
 <p class="fine" id="hhleavep"></p>
 <div class="row2"><button class="gb danger" type="button" id="hhleave">Napusti kućanstvo</button><button class="pb" type="button" id="hhx">Zatvori</button></div>
@@ -1824,7 +1824,7 @@ function pickKind(k) {
   hhErr('');
   setTimeout(() => $(k === 'join' ? 'hhcode' : 'hhname').focus(), 50);
 }
-function openHH() { renderHH(); show('hhd'); }
+function openHH() { renderHH(); show('hhd'); if (kuc && !hh) loadHH(); }
 function renderHH() {
   const inn = !!kuc;
   $('hhnone').hidden = inn; $('hhin').hidden = !inn; $('hhxrow').hidden = inn || !$('hhform').hidden;
@@ -1935,14 +1935,30 @@ $('hhnewcode').addEventListener('click', async () => {
   try { const r = await api('POST', '/api/h/' + kuc.hid + '/code'); hh.code = r.code; renderHH(); toast('Novi kod: ' + r.code); }
   catch (e) { toast('Nije uspjelo. Pokušaj ponovno.'); }
 });
+const CP = () => (window.Capacitor && window.Capacitor.Plugins) || {}; // native plugins, present only in the Android app
+const inviteText = () => 'Pridruži se našem popisu za kupovinu „' + kuc.name + '”: otvori ' + inviteLink() + ' ili u aplikaciji odaberi Kućanstvo → Pridruži se i upiši kod ' + hh.code + '.';
+function copyDialog(t) { $('cpt').value = t; show('cpd'); $('cpt').focus(); $('cpt').select(); }
+async function openExternal(url) {
+  const P = CP();
+  if (P.AppLauncher) { try { await P.AppLauncher.openUrl({ url }); return; } catch (e) {} }
+  window.open(url, '_blank', 'noopener');
+}
 $('hhshare').addEventListener('click', async () => {
-  if (!hh) return;
-  const t = 'Pridruži se našem popisu za kupovinu „' + kuc.name + '”: otvori ' + inviteLink() + ' ili u aplikaciji odaberi Kućanstvo → Pridruži se i upiši kod ' + hh.code + '.';
+  if (!hh) { toast('Još učitavam podatke o kućanstvu, pokušaj za trenutak.'); loadHH(); return; }
+  const t = inviteText(), P = CP();
   try {
-    if (navigator.share) await navigator.share({ text: t });
+    if (P.Share) await P.Share.share({ text: t, dialogTitle: 'Podijeli pozivnicu' });
+    else if (navigator.share) await navigator.share({ text: t });
     else { await navigator.clipboard.writeText(t); toast('Pozivnica je kopirana. Zalijepi je u poruku.'); }
-  } catch (e) { if (!e || e.name !== 'AbortError') { $('cpt').value = t; show('cpd'); $('cpt').select(); } }
+  } catch (e) { if (!e || !/abort|cancel/i.test(e.name + ' ' + e.message)) copyDialog(t); }
 });
+$('hhcopy').addEventListener('click', async () => {
+  if (!hh) { toast('Još učitavam podatke o kućanstvu, pokušaj za trenutak.'); loadHH(); return; }
+  const t = inviteText();
+  try { await navigator.clipboard.writeText(t); toast('Pozivnica je kopirana. Zalijepi je u poruku.'); }
+  catch (e) { copyDialog(t); }
+});
+$('hhpusha').addEventListener('click', e => { e.preventDefault(); openExternal($('hhpusha').href); });
 $('hhleave').addEventListener('click', async () => {
   if (!arm($('hhleave'), 'Sigurno? Dodirni opet')) return;
   const nm = kuc.name, own = isOwner();

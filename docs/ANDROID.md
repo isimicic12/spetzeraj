@@ -59,6 +59,11 @@ kućanstvo" shows an "Adresa poslužitelja" field (today the dev tunnel address,
 `https://xwx1hrnw-8000.euw.devtunnels.ms`), and joining with the full invite link fills it in by itself.
 The address is remembered. When the server moves, members re-join with a new link.
 
+Two Capacitor plugins are in: `@capacitor/share` (the Android share sheet for "Podijeli pozivnicu"; the
+WebView has no Web Share API) and `@capacitor/app-launcher` (opens the ntfy link in the ntfy app instead of
+inside the WebView). The web version uses the browser's own share and `window.open`; "Kopiraj pozivnicu"
+is the fallback that always works.
+
 Push notifications come through the free ntfy app (Trgovina Play): "Uključi obavijesti" in the Kućanstvo
 dialog shows the three steps. Tapping a notification opens this app (`popis://` scheme, see the manifest).
 
