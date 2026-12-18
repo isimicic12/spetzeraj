@@ -48,10 +48,13 @@ class Store:
             CREATE TABLE IF NOT EXISTS docs(hid TEXT, path TEXT, rev INTEGER, body TEXT, by TEXT, at INTEGER, PRIMARY KEY(hid, path));
             CREATE INDEX IF NOT EXISTS docs_rev ON docs(hid, rev);
             """)
-            try:
-                c.execute("ALTER TABLE members ADD COLUMN ntfy TEXT")  # databases made before push notifications
-            except sqlite3.OperationalError:
-                pass
+            for col in ("ALTER TABLE members ADD COLUMN ntfy TEXT",  # databases made before push notifications
+                        "ALTER TABLE households ADD COLUMN deputy TEXT",  # ... and before the hand-over (zamjenik)
+                        "ALTER TABLE households ADD COLUMN deputy_until INTEGER"):
+                try:
+                    c.execute(col)
+                except sqlite3.OperationalError:
+                    pass
 
     def conn(self):
         c = getattr(self.local, "c", None)
@@ -82,7 +85,7 @@ class Store:
             code = self.new_code(c)
             c.execute("BEGIN")
             uid, token = self.add_member(c, hid, member["name"], member["tag"])
-            c.execute("INSERT INTO households VALUES(?,?,?,?,0,?)", (hid, name, uid, code, now()))
+            c.execute("INSERT INTO households(hid, name, owner, code, rev, created) VALUES(?,?,?,?,0,?)", (hid, name, uid, code, now()))
             c.execute("COMMIT")
             return {"hid": hid, "code": code, "uid": uid, "token": token, "name": name}
 
@@ -112,7 +115,58 @@ class Store:
             if d["uid"] != me:
                 d.pop("ntfy")  # a member's push topic is theirs alone
             out.append(d)
-        return {"hid": hid, "name": h["name"], "owner": h["owner"], "code": h["code"], "rev": h["rev"], "me": me, "members": out}
+        dep = {"uid": h["deputy"], "until": h["deputy_until"] or 0} if h["deputy"] and (not h["deputy_until"] or h["deputy_until"] > now()) else None
+        return {"hid": hid, "name": h["name"], "owner": h["owner"], "code": h["code"], "rev": h["rev"], "me": me, "members": out, "deputy": dep}
+
+    def is_manager(self, h, uid):
+        """The owner, or the deputy while the hand-over lasts."""
+        return uid == h["owner"] or (h["deputy"] is not None and h["deputy"]["uid"] == uid)
+
+    def set_deputy(self, hid, uid, until, actor):
+        """Hand the list to a member (uid) until a time (ms; 0 = until taken back), or take it back (uid None)."""
+        with self.lock:
+            c = self.conn()
+            old = c.execute("SELECT deputy, deputy_until FROM households WHERE hid=?", (hid,)).fetchone()
+            if uid and not c.execute("SELECT 1 FROM members WHERE hid=? AND uid=?", (hid, uid)).fetchone():
+                return False
+            c.execute("UPDATE households SET deputy=?, deputy_until=? WHERE hid=?", (uid, until if uid else None, hid))
+            self.touch(c, hid)
+        threading.Thread(target=self.notify_deputy, args=(hid, actor, old["deputy"] if old else None, uid, until, "set"), daemon=True).start()
+        return True
+
+    def sweep(self):
+        """Every so often: hand-overs whose time ran out end, both phones hear about it."""
+        c = self.conn()
+        rows = c.execute("SELECT hid, deputy, deputy_until FROM households WHERE deputy IS NOT NULL AND deputy_until > 0 AND deputy_until <= ?", (now(),)).fetchall()
+        for r in rows:
+            with self.lock:
+                c.execute("UPDATE households SET deputy=NULL, deputy_until=NULL WHERE hid=? AND deputy=?", (r["hid"], r["deputy"]))
+                self.touch(c, r["hid"])
+            self.notify_deputy(r["hid"], None, r["deputy"], None, 0, "expired")
+
+    def notify_deputy(self, hid, actor, old_uid, new_uid, until, why):
+        try:
+            h = self.household(hid, "")
+        except Exception:
+            return
+        topics = {m["uid"]: m["ntfy"] for m in self.conn().execute("SELECT uid, ntfy FROM members WHERE hid=?", (hid,)).fetchall()}
+        names = {m["uid"]: (m["tag"].capitalize() + (" (" + m["name"] + ")" if m["name"] and m["name"].lower() != m["tag"].lower() else "")) if m["tag"] else m["name"] for m in h["members"]}
+        owner = h["owner"]
+        when = ("do " + time.strftime("%H:%M", time.localtime(until / 1000))) if until else "dok ga ne vrati"
+        msgs = []  # (to, title, text)
+        if new_uid and new_uid != actor:
+            msgs.append((new_uid, f"{names.get(owner, 'Glavni član')} ti predaje popis", f"Vodiš zajednički popis {when}: odobravaš što drugi pošalju."))
+        if old_uid and old_uid != new_uid:
+            if why == "expired":
+                msgs.append((old_uid, "Vrijeme je isteklo", f"Popis opet vodi {names.get(owner, 'glavni član')}."))
+                msgs.append((owner, f"{names.get(old_uid, 'Zamjenik')} više ne vodi popis", "Vrijeme predaje je isteklo."))
+            elif actor == old_uid:
+                msgs.append((owner, f"{names.get(old_uid, 'Zamjenik')} ti vraća popis", "Opet ti odobravaš što drugi pošalju."))
+            else:
+                msgs.append((old_uid, f"Popis opet vodi {names.get(owner, 'glavni član')}", "Hvala na vođenju."))
+        for to, title, text in msgs:
+            if to and topics.get(to):
+                post_ntfy(self.ntfy + "/" + topics[to], h["name"] + ": " + title, text)
 
     def touch(self, c, hid):
         """Bump the household revision (inside the caller's lock) and wake the event streams."""
@@ -158,7 +212,8 @@ class Store:
         return {"rev": rev["rev"], "docs": [{"path": r["path"], "body": json.loads(r["body"]) if r["body"] else None, "rev": r["rev"]} for r in rows]}
 
     def apply(self, hid, uid, owner, ops):
-        """Apply a phone's operations in one transaction. Returns (rev, None) or (None, error message)."""
+        """Apply a phone's operations in one transaction; `owner` here means "may manage" (owner or deputy).
+        Returns (rev, None) or (None, error message)."""
         events = []  # bundle status changes worth a push notification
         with self.lock:
             c = self.conn()
@@ -187,10 +242,12 @@ class Store:
                         body = None
                     else:
                         raise ValueError("unknown op")
-                    if col == "bundles" and not owner:  # a member may only touch their own bundle
+                    if col == "bundles" and not owner:  # a member may only touch their own bundle, and never decide on it
                         frm = (body or old or {}).get("from")
                         if (old is not None and old.get("from") != uid) or (body is not None and frm != uid):
                             raise PermissionError("not your bundle")
+                        if body is not None and body.get("status") in ("accepted", "declined"):
+                            raise PermissionError("only the main member decides")
                     if col == "members":
                         raise PermissionError("members are not documents")
                     if body is not None and len(json.dumps(body)) > 20_000:
@@ -361,9 +418,24 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return self.send(401, {"error": "not a member"})
             h = s.household(hid, m["uid"])
             owner = h["owner"] == m["uid"]
+            manager = s.is_manager(h, m["uid"])  # the owner, or the deputy while the hand-over lasts
             rest = parts[2:]
             if not rest and method == "GET":
                 return self.send(200, h)
+            if rest == ["deputy"]:
+                if method == "POST" and owner:
+                    b = self.body()
+                    until = int(b.get("until") or 0)
+                    if until and not (now() < until <= now() + 14 * 86400_000):
+                        raise ValueError("until must be within 14 days")
+                    uid = text(b.get("uid"), 40)
+                    if uid == h["owner"]:
+                        raise ValueError("the owner is the owner")
+                    return self.send(200 if s.set_deputy(hid, uid, until, m["uid"]) else 404, {})
+                if method == "DELETE" and (owner or (h["deputy"] and h["deputy"]["uid"] == m["uid"])):
+                    s.set_deputy(hid, None, 0, m["uid"])
+                    return self.send(200, {})
+                return self.send(403, {"error": "owner only"})
             if not rest and method == "DELETE":
                 if not owner:
                     return self.send(403, {"error": "owner only"})
@@ -393,7 +465,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 ops = self.body().get("ops")
                 if not isinstance(ops, list) or len(ops) > 200:
                     raise ValueError("ops must be a list of at most 200")
-                rev, err = s.apply(hid, m["uid"], owner, ops)
+                rev, err = s.apply(hid, m["uid"], manager, ops)
                 return self.send(200, {"rev": rev}) if err is None else self.send(err[0], {"error": err[1]})
             if rest == ["docs"] and method == "GET":
                 return self.send(200, s.changes(hid, int((q.get("since") or ["0"])[0])))
@@ -466,8 +538,17 @@ def invite_link(headers, code):
     return f"{proto}://{host}/j/{code}"
 
 
-def make_server(bind="127.0.0.1", port=8000, db=HERE / "kucanstvo.sqlite", quiet=False, ntfy=NTFY):
+def make_server(bind="127.0.0.1", port=8000, db=HERE / "kucanstvo.sqlite", quiet=False, ntfy=NTFY, sweep_every=30):
     store = Store(db, ntfy)
+
+    def sweeper():
+        while True:
+            time.sleep(sweep_every)
+            try:
+                store.sweep()
+            except Exception as e:  # never let the timer thread die
+                print("sweep:", str(e)[:120], file=sys.stderr, flush=True)
+    threading.Thread(target=sweeper, daemon=True).start()
     H = type("H", (Handler,), {"store": store, "quiet": quiet,
                                "extensions_map": {**Handler.extensions_map, ".js": "application/javascript", ".json": "application/json",
                                                   ".csv": "text/plain; charset=utf-8", ".html": "text/html; charset=utf-8",
@@ -502,6 +583,8 @@ if __name__ == "__main__":
 #   GET  /api/h/<hid>                             -> {name, owner, code, rev, me, members:[{uid, name, tag, joined}]}
 #   DELETE /api/h/<hid>                           -> owner only: deletes the household, its list and its members
 #   POST /api/h/<hid>/code                        -> {code}            owner only: new invite code
+#   POST /api/h/<hid>/deputy {uid, until}         -> owner hands the list to a member until <until> (ms; 0 = until taken back)
+#   DELETE /api/h/<hid>/deputy                    -> owner or the deputy ends the hand-over; a sweep ends expired ones and pushes to both
 #   GET  /api/h/<hid>/qr.svg                      -> QR of the invite link (needs segno)
 #   PATCH/DELETE /api/h/<hid>/members/<uid>       -> owner, or the member themself; the owner cannot be removed
 #                                                    PATCH {name?, tag?, ntfy?}: ntfy = this phone's push topic ('' = off), self only

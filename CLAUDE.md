@@ -37,8 +37,9 @@ offline in the shop). The claude.ai version keeps running separately. Decisions 
 - Kućanstvo (household): a shared list on Ivan's own server (`server/kucanstvo.py`), next to the private one.
   Create with a name, join with a 6-character code or link, tags per member (mama, tata, susjeda…), the main
   member approves what others send ("Mama (Ana) šalje 3 stvari"), "kupljeno" while waiting, "uzeto: Mama" on
-  ticks, offline queue, push notifications through the ntfy app (sent items, verdicts). Details and the
-  API: docs/HOUSEHOLD.md.
+  ticks, offline queue, push notifications through the ntfy app (sent items, verdicts), and "Predaja popisa":
+  the main member hands the list to one member for 4 h / until tomorrow / until taken back, the server ends it
+  on time and tells both phones. Details and the API: docs/HOUSEHOLD.md.
 - Installable PWA: `app/manifest.webmanifest`, `app/sw.js` (app shell cached, price files cached per day,
   meta.json always from the network). Needs HTTPS or localhost to be active; over plain http the app still works.
 

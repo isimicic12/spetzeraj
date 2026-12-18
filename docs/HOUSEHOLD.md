@@ -31,6 +31,12 @@ alternative and was turned down for that reason.
 - **Notifications.** "Uključi obavijesti" in the Kućanstvo dialog: the main member's phone buzzes when
   someone sends items for approval, a member's phone when the verdict comes, app closed or not. Needs the
   free ntfy app once (three steps shown in the dialog, with a test button).
+- **Handing the list over (predaja popisa).** Somebody else goes shopping? In the Kućanstvo dialog the main
+  member picks a member and a duration (4 hours, until tomorrow evening, or until taken back) and taps
+  "Predaj popis". That member is the deputy (zamjenik): their additions go straight on the list and they
+  approve what others send, exactly like the main member, who keeps every right too. The home tile and the
+  dialog show who runs the list and until when; the deputy has "Vrati popis", the main member too. When the
+  time runs out the server ends it by itself and both phones get a push. One deputy at a time.
 - **Leaving.** A member leaves with "Napusti kućanstvo" (private list stays, rejoin with the code). The main
   member's button is "Obriši kućanstvo": deletes the shared list for everyone, two taps, no undo.
 
@@ -58,6 +64,11 @@ re-subscribes on the other adapter, so the rest of the app did not change.
 items: [tplEntry + bought], n}`. `create()` routes a non-owner's new item into their draft bundle
 instead of `items`; accepting creates the items (dedup against the list, typical price looked up,
 bought ones ticked with `doneBy`).
+
+**Deputy.** `households.deputy` + `deputy_until` (ms, 0 = open-ended). `POST /api/h/<hid>/deputy {uid, until}`
+(owner), `DELETE` (owner or the deputy). The server's "may manage" check is owner-or-active-deputy; a sweep
+thread (every 30 s) clears expired hand-overs, bumps the revision so phones refresh, and pushes to both. The
+app mirrors it as `isManager()`; `isOwner()` stays for members, codes and deleting the household.
 
 **Notifications** go through [ntfy](https://ntfy.sh) (open source, no account; `--ntfy` points the
 server at a self-hosted ntfy later). In the Kućanstvo dialog, "Uključi obavijesti" makes the phone a random

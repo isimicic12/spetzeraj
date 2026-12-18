@@ -25,7 +25,7 @@ async def main(_url=None):  # async only so run_all can treat every suite alike
             fails.append(name)
 
     kucanstvo.post_ntfy = lambda url, title, body: sent.append((url, title, body))  # stand-in for ntfy.sh
-    httpd = kucanstvo.make_server("127.0.0.1", 0, os.path.join(tempfile.mkdtemp(), "t.sqlite"), quiet=True, ntfy="https://ntfy.example")
+    httpd = kucanstvo.make_server("127.0.0.1", 0, os.path.join(tempfile.mkdtemp(), "t.sqlite"), quiet=True, ntfy="https://ntfy.example", sweep_every=1)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     U = f"http://127.0.0.1:{httpd.server_address[1]}"
 
@@ -94,6 +94,22 @@ async def main(_url=None):  # async only so run_all can treat every suite alike
     req("POST", H + "/ops", {"ops": [{"op": "update", "path": "bundles/b2", "body": {"status": "pending"}}]}, A["token"])  # the owner's own undo
     time.sleep(0.3)
     ok(not sent, "the owner's own change does not notify the owner")
+
+    # hand-over (zamjenik): the deputy manages while it lasts, the sweep ends it and both phones hear about it
+    sent.clear()
+    req("POST", H + "/ops", {"ops": [{"op": "set", "path": "bundles/b3", "body": dict(draft, status="pending")}]}, B["token"])
+    ok(req("POST", H + "/ops", {"ops": [{"op": "update", "path": "bundles/b3", "body": {"status": "accepted"}}]}, B["token"])[0] == 403, "a plain member cannot accept a bundle")
+    ok(req("POST", H + "/deputy", {"uid": B["uid"], "until": kucanstvo.now() + 1500}, B["token"])[0] == 403, "a member cannot hand the list to themself")
+    ok(req("POST", H + "/deputy", {"uid": B["uid"], "until": kucanstvo.now() + 1500}, A["token"])[0] == 200, "owner hands the list to Ana for 1.5 s")
+    ok(req("GET", H, tok=B["token"])[1]["deputy"]["uid"] == B["uid"], "the household shows the deputy")
+    ok(req("POST", H + "/ops", {"ops": [{"op": "update", "path": "bundles/b3", "body": {"status": "accepted"}}]}, B["token"])[0] == 200, "the deputy accepts a bundle")
+    ok(wait_sent(1) and any(x[0].endswith("/popis-ana") and "predaje popis" in x[1] for x in sent), "the deputy is told by push", str(sent[:2]))
+    sent.clear()
+    time.sleep(3)
+    ok(req("GET", H, tok=A["token"])[1]["deputy"] is None, "the hand-over ends by itself")
+    ok(req("POST", H + "/ops", {"ops": [{"op": "update", "path": "bundles/b3", "body": {"status": "declined"}}]}, B["token"])[0] == 403, "...and the deputy is a plain member again")
+    ok(wait_sent(2) and any(x[0].endswith("/popis-ana") and "isteklo" in x[1] for x in sent) and any(x[0].endswith("/popis-owner") for x in sent), "both phones are told it ended", str(sent[:2]))
+    ok(req("POST", H + "/deputy", {"uid": B["uid"], "until": 0}, A["token"])[0] == 200 and req("DELETE", H + "/deputy", tok=B["token"])[0] == 200 and req("GET", H, tok=A["token"])[1]["deputy"] is None, "open-ended hand-over, given back by the deputy")
 
     # event stream: full state first, then one message per change
     r = urllib.request.urlopen(U + H + f"/events?since=0&t={B['token']}", timeout=5)

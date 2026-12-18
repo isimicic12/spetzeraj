@@ -353,6 +353,7 @@ dialog h3{margin:0 0 8px;font-size:21px;overflow-wrap:anywhere}
 <div id="hhin" hidden>
 <p id="hhinfo"></p>
 <ul class="mem" id="hhmem"></ul>
+<div class="pbox" id="hhdep"><p><b>Predaja popisa</b></p><p class="dk" id="hhdepp"></p><div class="row2" id="hhdeppick"><select id="hhdepwho" aria-label="Kome"></select><select id="hhdephow" aria-label="Na koliko"><option value="4h">na 4 sata</option><option value="tomorrow">do sutra navečer</option><option value="0">dok ga ne vratim</option></select></div><div class="row2"><button class="pb" type="button" id="hhdepok">Predaj popis</button><button class="gb" type="button" id="hhdepx" hidden>Vrati popis</button></div></div>
 <div class="pbox"><p><b>Pozivnica</b> · kod <b id="hhcodev"></b></p><p class="dk" id="hhlink"></p><div id="hhqr"></div><div class="row2"><button class="pb" type="button" id="hhshare">Podijeli pozivnicu</button><button class="gb" type="button" id="hhcopy">Kopiraj pozivnicu</button></div><div class="row2"><button class="gb" type="button" id="hhnewcode" hidden>Novi kod</button></div></div>
 <div class="pbox"><p><b>Obavijesti na mobitel</b></p><p class="dk" id="hhpushp"></p><ol class="dk" id="hhpushsteps" hidden style="margin:6px 0 0;padding-left:20px"><li>Instaliraj besplatnu aplikaciju <b>ntfy</b> iz Trgovine Play.</li><li>Otvori <a id="hhpusha" href="#" target="_blank" rel="noopener">ovu poveznicu</a> i u ntfy dodirni <b>Subscribe</b> (Pretplati se).</li><li>Dodirni „Probna obavijest” i provjeri da stigne.</li></ol><div class="row2"><button class="gb" type="button" id="hhpushon">Uključi obavijesti</button><button class="gb" type="button" id="hhpushtest" hidden>Probna obavijest</button></div></div>
 <p class="fine" id="hhleavep"></p>
@@ -851,7 +852,7 @@ async function remove(id, quiet) {
   }
 }
 async function create(body) {
-  if (mode === 'kuc' && !isOwner()) return draftAdd(body); // not the main member: goes to the main member for approval
+  if (mode === 'kuc' && !isManager()) return draftAdd(body); // not the main member (or deputy): goes for approval
   const ref = db.collection('items').doc();
   await ref.set(body);
   return ref.id;
@@ -1753,7 +1754,7 @@ async function transfer(move) {
     const body = Object.assign(tplEntry(v), { done: false, added: true, ord: Date.now() + i++, src: 'kopija' });
     if (!body.ean && !body.pc && (D.st === 'base' || D.st === 'all')) { const ty = typical(body.q || body.name, body.br); if (ty) body.tp = ty.c; }
     if (there(v)) skipped++;
-    else if (target === 'kuc' && !isOwner()) { await draftAddTo(remote, body, true); toApprove++; }
+    else if (target === 'kuc' && !isManager()) { await draftAddTo(remote, body, true); toApprove++; }
     else { const ref = tdb.collection('items').doc(); await ref.set(body); made.push(ref.id); }
     if (move) { moved.push([id, Object.assign({}, items.get(id).raw, pend[id] || {})]); delete pend[id]; parked.delete(id); try { await db.doc('items/' + id).delete(); } catch (e) {} }
   }
@@ -1853,6 +1854,14 @@ const KUC_KEY = 'kupovina.kuc';
 const TAGS = ['mama', 'tata', 'sin', 'kći', 'brat', 'sestra', 'baka', 'djed', 'partner', 'partnerica', 'susjed', 'susjeda', 'cimer', 'cimerica'];
 const saveKuc = () => { try { if (kuc) localStorage.setItem(KUC_KEY, JSON.stringify(kuc)); else localStorage.removeItem(KUC_KEY); } catch (e) {} };
 const isOwner = () => !!kuc && kuc.owner === kuc.uid;
+const depActive = () => hh && hh.deputy && (!hh.deputy.until || hh.deputy.until > Date.now()) ? hh.deputy : null;
+const isManager = () => isOwner() || (!!kuc && !!depActive() && depActive().uid === kuc.uid);
+function untilText(until) {
+  if (!until) return 'dok ga ne vrati';
+  const t = new Date(until), n = new Date(), hm = t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0');
+  const same = t.toDateString() === n.toDateString(), tom = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1).toDateString() === t.toDateString();
+  return 'do ' + (same ? hm : tom ? 'sutra ' + hm : t.getDate() + '. ' + (t.getMonth() + 1) + '. u ' + hm);
+}
 const memberOf = uid => hh && hh.members.find(m => m.uid === uid);
 function who(uid) {
   if (kuc && uid === kuc.uid) return 'ti';
@@ -1911,7 +1920,9 @@ function drawHome() {
     const waiting = remote.peek('bundles').filter(sn => sn.exists && sn.data() && sn.data().status === 'pending').length;
     $('tkv').textContent = !k.n ? '—' : k.wait ? '…' : '≈ ' + eur(k.left);
     $('tks').textContent = [kuc.name || 'Kućanstvo', hh ? hh.members.length + (hh.members.length === 1 ? ' član' : ' člana') : '', k.n ? nArt(k.n) : 'prazan'].filter(Boolean).join(' · ');
-    $('tkn').hidden = !(isOwner() && waiting); $('tkn').textContent = waiting;
+    $('tkn').hidden = !(isManager() && waiting); $('tkn').textContent = waiting;
+    const dep = depActive();
+    if (dep) $('tks').textContent += ' · ' + (dep.uid === kuc.uid ? 'ti vodiš popis ' : 'popis vodi ' + who(dep.uid) + ' ') + untilText(dep.until);
   } else { $('tkv').textContent = '—'; $('tks').textContent = 'Napravi ili se pridruži'; $('tkn').hidden = true; }
   const me = kuc && memberOf(kuc.uid);
   $('tps').textContent = !kuc ? 'Ime, uloga i obavijesti, kad budeš u kućanstvu' : me ? [me.name, me.tag, isOwner() ? 'glavni član' : '', me.ntfy ? 'obavijesti uključene' : ''].filter(Boolean).join(' · ') : 'Učitavam…';
@@ -1938,7 +1949,7 @@ function setMode(m) {
   try { localStorage.setItem('kupovina.mode', m); } catch (e) {}
   if (m === 'moj') { note('kq'); note('klive'); }
   useDb(m === 'kuc' ? remote : dbs.moj);
-  inp.placeholder = m === 'kuc' && !isOwner() ? 'Dodaj za slanje, npr. jaja' : 'Dodaj, npr. jaja ili 2 kruh';
+  inp.placeholder = m === 'kuc' && !isManager() ? 'Dodaj za slanje, npr. jaja' : 'Dodaj, npr. jaja ili 2 kruh';
 }
 function useDb(d) {
   for (const u of unsubs) { try { u(); } catch (e) {} }
@@ -1967,12 +1978,16 @@ function startRemote() {
   remote = remoteDb(kuc, remoteState);
   loadHH();
 }
+let depT = 0;
 async function loadHH() {
   if (!kuc) return;
   try { hh = await api('GET', '/api/h/' + kuc.hid); kuc.owner = hh.owner; kuc.name = hh.name; saveKuc(); }
   catch (e) { if (e.status === 401) { const nm = kuc.name; forgetKuc(); toast('Više nisi u kućanstvu „' + nm + '”.'); return; } }
   if ($('hhd').open) renderHH();
-  inp.placeholder = mode === 'kuc' && !isOwner() ? 'Dodaj za slanje, npr. jaja' : 'Dodaj, npr. jaja ili 2 kruh';
+  inp.placeholder = mode === 'kuc' && !isManager() ? 'Dodaj za slanje, npr. jaja' : 'Dodaj, npr. jaja ili 2 kruh';
+  clearTimeout(depT);
+  const dep = depActive();
+  if (dep && dep.until) depT = setTimeout(loadHH, Math.min(dep.until - Date.now() + 1500, 2147000000)); // refresh when the hand-over runs out
   if (screen === 'list' && mode === 'kuc') $('h1t').textContent = 'Kućanstvo' + (kuc && kuc.name ? ' ' + kuc.name : '');
   drawBund(); draw();
 }
@@ -2010,14 +2025,21 @@ function renderHH() {
   }
   const own = isOwner();
   $('hhh').textContent = 'Kućanstvo ' + kuc.name;
-  $('hhinfo').textContent = own ? 'Ti si glavni član: što drugi pošalju, ti odobravaš i tek onda ide na zajednički popis.' : 'Glavni član je ' + (hh ? who(hh.owner) : '…') + '. Što dodaš ovdje, ide na odobrenje; vlastiti popis „Moj popis” ostaje samo tvoj.';
+  const dep = depActive(), meDep = !!dep && dep.uid === kuc.uid;
+  $('hhinfo').textContent = own ? 'Ti si glavni član: što drugi pošalju, ti odobravaš i tek onda ide na zajednički popis.' : meDep ? 'Ti vodiš popis ' + untilText(dep.until) + ': što dodaš ide odmah na popis, a što drugi pošalju, ti odobravaš.' : 'Glavni član je ' + (hh ? who(hh.owner) : '…') + '. Što dodaš ovdje, ide na odobrenje; vlastiti popis „Moj popis” ostaje samo tvoj.';
+  $('hhdep').hidden = !(own || dep);
+  $('hhdeppick').hidden = !own || !!dep;
+  $('hhdepok').hidden = !own || !!dep;
+  $('hhdepx').hidden = !(dep && (own || meDep));
+  $('hhdepp').textContent = dep ? (meDep ? 'Ti vodiš popis ' + untilText(dep.until) + '. Kad završiš s kupovinom, vrati ga.' : 'Popis vodi ' + who(dep.uid) + ' ' + untilText(dep.until) + '.') : 'Netko drugi ide u kupovinu? Predaj mu popis: dok traje, odobrava i dodaje kao ti. Ti i dalje možeš sve, a kad vrijeme istekne, popis se sam vraća tebi.';
+  if (own && !dep) $('hhdepwho').innerHTML = (hh ? hh.members : []).filter(m => m.uid !== hh.owner).map(m => '<option value="' + esc(m.uid) + '">' + esc(m.name + (m.tag ? ' (' + m.tag + ')' : '')) + '</option>').join('') || '<option value="">još nema drugih članova</option>';
   const ul = $('hhmem');
   ul.innerHTML = '';
   for (const m of hh ? hh.members : []) {
     const li = document.createElement('li'), me = m.uid === kuc.uid, canEdit = own || me;
     li.innerHTML = '<span><b></b><small></small></span>';
     li.querySelector('b').textContent = m.name;
-    li.querySelector('small').textContent = [m.tag, m.uid === hh.owner ? 'glavni član' : '', me ? 'ti' : ''].filter(Boolean).join(' · ');
+    li.querySelector('small').textContent = [m.tag, m.uid === hh.owner ? 'glavni član' : '', dep && dep.uid === m.uid ? 'vodi popis' : '', me ? 'ti' : ''].filter(Boolean).join(' · ');
     if (canEdit) {
       const sel = document.createElement('select');
       sel.dataset.tag = m.uid; sel.setAttribute('aria-label', 'Tko je ' + m.name);
@@ -2102,6 +2124,19 @@ $('hhpushtest').addEventListener('click', async () => {
   try { await api('POST', '/api/h/' + kuc.hid + '/members/' + kuc.uid + '/test'); toast('Poslano. Ako ne stigne za minutu, provjeri pretplatu u ntfy.'); }
   catch (e) { toast('Nije uspjelo. Pokušaj ponovno.'); }
 });
+$('hhdepok').addEventListener('click', async () => {
+  const uid = $('hhdepwho').value, how = $('hhdephow').value;
+  if (!uid) { toast('Prvo pozovi nekoga u kućanstvo.'); return; }
+  const n = new Date();
+  const until = how === '4h' ? Date.now() + 4 * 3600e3 : how === 'tomorrow' ? new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 22, 0).getTime() : 0;
+  try { await api('POST', '/api/h/' + kuc.hid + '/deputy', { uid, until }); await loadHH(); toast('Popis sad vodi ' + who(uid) + ' ' + untilText(until) + '.'); }
+  catch (e) { toast('Nije uspjelo. Pokušaj ponovno.'); }
+});
+$('hhdepx').addEventListener('click', async () => {
+  const dep = depActive(), mine = dep && dep.uid === kuc.uid;
+  try { await api('DELETE', '/api/h/' + kuc.hid + '/deputy'); await loadHH(); toast(mine ? 'Vratio/la si popis glavnom članu.' : 'Popis opet vodiš ti.'); }
+  catch (e) { toast('Nije uspjelo. Pokušaj ponovno.'); }
+});
 $('hhnewcode').addEventListener('click', async () => {
   if (!arm($('hhnewcode'), 'Stari kod prestaje vrijediti. Sigurno?')) return;
   try { const r = await api('POST', '/api/h/' + kuc.hid + '/code'); hh.code = r.code; renderHH(); toast('Novi kod: ' + r.code); }
@@ -2174,7 +2209,7 @@ const chip = (t, btn) => '<span class="chip2">' + esc(t.name) + (t.n > 1 ? ' × 
 function drawBund() {
   const box = $('bund');
   if (mode !== 'kuc' || !kuc || !db) { box.hidden = true; box.innerHTML = ''; return; }
-  const own = isOwner(), all = [...bundles.values()].sort((a, b) => (a.at || 0) - (b.at || 0));
+  const own = isManager(), all = [...bundles.values()].sort((a, b) => (a.at || 0) - (b.at || 0));
   const waiting = all.filter(b => b.status === 'pending');
   const parts = [];
   if (own) {
