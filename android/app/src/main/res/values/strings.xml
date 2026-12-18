@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Popis za kupovinu</string>
+    <string name="title_activity_main">Popis za kupovinu</string>
+    <string name="package_name">hr.popis.kupovina</string>
+    <string name="custom_url_scheme">hr.popis.kupovina</string>
+</resources>

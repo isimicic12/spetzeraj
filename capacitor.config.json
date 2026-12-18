@@ -1,0 +1,6 @@
+{
+  "appId": "hr.popis.kupovina",
+  "appName": "Popis za kupovinu",
+  "webDir": "app",
+  "android": { "allowMixedContent": false }
+}

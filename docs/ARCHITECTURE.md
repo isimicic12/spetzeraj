@@ -5,10 +5,15 @@ sections marked `/* ---------- name ---------- */`, in this order: constants · 
 price data · list state (db) · adding by name · item sheet · settings · barcode scanning ·
 super ušteda · standardni popis · list actions · db subscription.
 
-## Storage today (claude.ai artifact database)
+## Storage (on the phone, Firestore-shaped)
 
-`const db = await window.claude.use('db')` gives a Firestore-like database shared by everyone who
-opens the artifact. Calls the app makes:
+`db = localDb()` keeps every document in one localStorage key `kupovina.db` as `{ "items/<id>": doc,
+"meta/standard": doc }` and exposes the Firestore-like API the claude.ai artifact database had, so the
+app code did not change. Every write rewrites the blob and calls every listener synchronously; the
+`storage` event does the same for a second tab or window. `metadata.fromCache` is always false.
+Errors are `{code}`: `quota_exceeded` (localStorage full), `invalid_argument` (update of a missing
+document), `storage_error` (anything else; in `HARD`). A shared backend later = another object with
+these same methods. Calls the app makes:
 
 - `db.collection('items').onSnapshot(next, err)` — live list; `snap.docs[i].id / .exists / .data()`,
   `snap.metadata.fromCache` (true = offline copy, shown as "may not be the newest").
@@ -22,9 +27,15 @@ transform_error. Anything else is treated as a bad connection and retried. Write
 queued and sent one at a time (`patch()` stores pending fields and redraws at once, `flush()` sends them,
 `retry()` resends parked ones), so taps never get lost or reordered.
 
-Other claude.ai-only bits: `window.claude.hot` keeps a half-typed item across page updates (can be
-dropped), and `<claude-header>` is claude.ai's page header element (replace with a normal `<header>`).
-Without `window.claude` the page says "Popis se ovdje ne može otvoriti. Otvori ga u aplikaciji Claude…".
+If localStorage cannot be opened (private mode, no space) the page says "Popis se ne može otvoriti na
+ovom mobitelu…" and only the prices work.
+
+### Backup copy (settings dialog)
+
+"Spremi kopiju popisa" downloads `popis-za-kupovinu-<date>.json`: `{ app: 'popis-za-kupovinu', v: 1, at,
+docs }` where `docs` has the same paths and documents as the store. "Vrati popis iz kopije" reads such a
+file and only adds the items that are not on the list (`findDup`) plus the standard list if there is none;
+it never deletes, and the toast has Poništi.
 
 ### Item document (collection `items`)
 
@@ -55,14 +66,26 @@ Loading it adds only the entries that are not already on the list (`findDup` com
 
 ### Per device (localStorage)
 
-`kupovina.lanci` chosen chain letters · `kupovina.meta` last meta.json (fallback when offline) ·
-`kupovina.zamjena` super ušteda "allow other brands" switch.
+`kupovina.db` the list (above) · `kupovina.lanci` chosen chain letters · `kupovina.meta` last meta.json
+(used when offline) · `kupovina.zamjena` super ušteda "allow other brands" switch.
+
+## Installable app (app/manifest.webmanifest, app/sw.js)
+
+The service worker is registered at start-up (browsers only run it on HTTPS or localhost). It precaches
+the shell (index.html, manifest, icons, vendor/zxing.min.js) with network-first and a 3 s timeout, so a
+new version is picked up on the next open and the old one is used without signal. `data/meta.json` is
+never intercepted: it names the day, and offline the app uses its `kupovina.meta` copy. Price files with
+`?v=<date>` are cache-first in the `data` cache. When the app has loaded a day's files it posts
+`{ keep: date }` through `navigator.serviceWorker.ready`; the worker deletes other days and stores any of
+that day's three files it is missing (on the first visit they were fetched before it took over).
+`navigator.storage.persist()` is requested once; browsers grant it silently for installed apps. Icons:
+`python tools/make_icons.py`.
 
 ## Price files (app/data, made by tools/build_prices.py)
 
 Load order: `meta.json` (never cached) → `brands.json` → `base.csv` (≈55k rows, 3.3 MB; the app is
 usable from here) → `tail.csv` (≈137k rows, 8 MB) in the background. Requests add `?v=<date>`, so a
-new day's files are never served from an old cache.
+new day's files are never served from an old cache (there is no unversioned fallback: it could mix days).
 
 Each line: `barcode TAB name TAB prices TAB brand-id` (barcode empty for products without one, such
 as fresh food; brand id = index in brands.json, may be empty). Prices like `a329c319` = chain letter +
@@ -105,9 +128,9 @@ brand): a ticked one goes back on the list, otherwise only the count is updated.
 
 ## Barcode scanning
 
-A photo input (`<input type=file accept=image/* capture=environment>`), because the claude.ai sandbox
-blocks the live camera. `decode()` uses the browser's BarcodeDetector if present, else ZXing (pinned
-0.21.3, loaded from jsDelivr) trying several sizes, crops and a rotation. `normEan` turns a 12-digit
+A photo input (`<input type=file accept=image/* capture=environment>`); live camera needs HTTPS and is a
+later goal. `decode()` uses the browser's BarcodeDetector if present, else ZXing (pinned 0.21.3, our copy
+in `app/vendor/`, so it works without signal) trying several sizes, crops and a rotation. `normEan` turns a 12-digit
 UPC-A into EAN-13, `eanOk` checks the check digit; in-store codes starting with 2 have no price.
 `handleEan()`: an unticked item with that barcode → tick it; already ticked → offer "+1 kom";
 a known product whose name matches unticked items that have no exact product yet → ask which one it
@@ -128,7 +151,8 @@ if that saves at least max(3 €, 5 %).
 
 ## Tests (tests/)
 
-Playwright for Python. `helpers.storage_mock` fakes the database API and exposes `window.__items`
-(the items collection) and `window.__cols` so tests can check what was saved. ZXing is served from
-`tests/vendor`. The fixtures are photos of real barcodes: dorina.jpg (EAN-13 3850102113613),
+Playwright for Python. `helpers.storage_mock` seeds the app's own store (`kupovina.db`) and exposes
+`window.__items` (the items collection) and `window.__cols` as live views of it. The three feature
+suites block the service worker; `test_pwa.py` lets it install and checks reload, backup/restore and an
+offline reload with the network cut. The fixtures are photos of real barcodes: dorina.jpg (EAN-13 3850102113613),
 aperol.jpg (vertical EAN-13 8002230000302), squish.jpg (UPC-A 191726887959 → 0191726887959).

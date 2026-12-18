@@ -1,6 +1,6 @@
 """Main features: list, prices, adding, scanning photos of barcodes, undo, rename, settings, layout."""
 import asyncio, json, sys
-from helpers import FIX, OUT, ZX, async_playwright, launch, run_standalone, seed_items, storage_mock
+from helpers import FIX, OUT, async_playwright, launch, run_standalone, seed_items, storage_mock
 MOCK = storage_mock(seed_items())
 fails = []
 def ok(c, label):
@@ -11,10 +11,9 @@ async def chip(page, id):
 async def main(URL):
     async with async_playwright() as p:
         b = await launch(p)
-        ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+        ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, service_workers="block")
         page = await ctx.new_page()
         await page.route("**/fonts.g*/**", lambda r: r.abort())
-        await page.route("https://cdn.jsdelivr.net/**", lambda r: r.fulfill(status=200, body=ZX, content_type="application/javascript"))
         errs = []
         page.on("pageerror", lambda e: errs.append(str(e)))
         page.on("console", lambda m: m.type == "error" and "ERR_FAILED" not in m.text and errs.append(m.text))

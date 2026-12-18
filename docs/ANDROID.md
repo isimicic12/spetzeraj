@@ -1,0 +1,57 @@
+# The Android app
+
+The Android app is the same `app/` folder packed into an APK by Capacitor (https://capacitorjs.com).
+The web page, the barcode reader and the price files are all inside the APK, so the app needs no server:
+the list, prices and photo scanning work with no signal. The service worker is not used inside the app
+(`window.Capacitor` is set), the files are built in instead.
+
+| Path | What it is |
+| --- | --- |
+| `capacitor.config.json` | app id `hr.popis.kupovina`, name, `webDir: app` |
+| `package.json`, `node_modules/` | Capacitor CLI and Android platform (`npm install` restores them) |
+| `android/` | the generated Android project (Gradle). Only `AndroidManifest.xml` (camera permission) and the launcher icons were changed by hand |
+| `android/local.properties` | where the Android SDK is on this PC (not in git) |
+
+## What the PC needs (installed on 18. 12. 2026.)
+
+- Node (any recent), Microsoft OpenJDK 21 (`winget install Microsoft.OpenJDK.21`),
+  Android SDK command-line tools in `C:\Users\user\Android\Sdk` with `platform-tools`,
+  `platforms/android-37` and `build-tools/37.0.0`.
+- User environment variables `JAVA_HOME` and `ANDROID_HOME` point at those two folders.
+  Open a new terminal after changing them.
+
+## Build the APK
+
+```powershell
+npm run android:apk
+```
+
+That runs `cap sync android` (copies `app/` into the Android project) and Gradle's `assembleDebug`.
+The result: `android\app\build\outputs\apk\debug\app-debug.apk` (about 14 MB, most of it prices).
+The first build downloads Gradle and the Android libraries (a few hundred MB) and takes several minutes;
+later builds take under a minute.
+
+After changing anything in `app/` or refreshing the prices, build again and install the new APK over the
+old one: the list stays (it is in the app's own storage), the prices are the ones built in.
+
+## Install it on the phone
+
+Any of these:
+
+1. Copy `app-debug.apk` to the phone (USB, Drive, or serve it with `python -m http.server` and the
+   tunnel) and open it from the Files app. Android asks once to allow installing from that source.
+2. With USB debugging on: `C:\Users\user\Android\Sdk\platform-tools\adb.exe install -r android\app\build\outputs\apk\debug\app-debug.apk`
+
+A debug APK is fine for your own phones. The Play Store needs a signed release build and a 25 USD
+developer account; not planned.
+
+## Known limits (see COUNCIL.md for the rest)
+
+- Prices are frozen at build time. A later step can make the app fetch newer price files from a server
+  when it has internet, falling back to the built-in ones.
+- The Android back button closes the app even when a dialog is open (no data is lost). A small
+  `@capacitor/app` back-button handler would fix it.
+- The list is in the WebView's localStorage. Android keeps it across updates; clearing the app's data or
+  uninstalling deletes it, so use "Spremi kopiju popisa" in settings now and then.
+- Live camera scanning (instead of a photo) would come from a Capacitor barcode plugin, later.
+- Icons: `python tools/make_icons.py android` redraws the launcher icons from the same tick.

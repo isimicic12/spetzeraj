@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Popis za kupovinu</title>
-<meta name="claude:search" content="Popis za kupovinu: a grocery shopping list with prices. Typed items get an average price from Croatian supermarket chains' published price lists, the page shows the expected total and what is already in the basket, a photo of a product barcode ticks it off or adds it with its price, a savings view finds the cheapest version of each item and the best few stores to buy them in, any brand from any chain can be chosen when adding, and a usual list can be saved and put back with one tap. Items sit in store sections on a ruled, notebook-like page in blue ink, with a big scan button at the bottom. Also called a shopping list with price comparison or a barcode scanner list.">
+<meta name="theme-color" content="#2741a8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12151d);--ink:light-dark(#151a2c,#eef1f8);--pen:light-dark(#2741a8,#9db0ff);--line:light-dark(#d5def0,#2b3243);--soft:light-dark(#eff3fb,#1b2030);--mut:light-dark(#6a7290,#8d95ab);--acc:light-dark(#d33a1f,#ff7a5c)}
+:root{--bg:#fff;--ink:#151a2c;--pen:#2741a8;--line:#d5def0;--soft:#eff3fb;--mut:#6a7290;--acc:#d33a1f}
+@supports (color:light-dark(#fff,#000)){:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12151d);--ink:light-dark(#151a2c,#eef1f8);--pen:light-dark(#2741a8,#9db0ff);--line:light-dark(#d5def0,#2b3243);--soft:light-dark(#eff3fb,#1b2030);--mut:light-dark(#6a7290,#8d95ab);--acc:light-dark(#d33a1f,#ff7a5c)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg)}
@@ -31,7 +35,7 @@ button{cursor:pointer;touch-action:manipulation}
 <main>
 
 <style>
-claude-header{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-top:16px;--claude-color:var(--pen)}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-top:16px}
 h1{flex:1;margin:0;font:700 clamp(36px,9.5vw,48px)/1.05 Caveat,"Segoe Print","Bradley Hand",cursive;color:var(--pen)}
 .ib{display:grid;place-items:center;width:46px;height:46px;border:2px solid var(--line);border-radius:12px;background:none;color:var(--pen)}
 .tot{margin-top:10px;padding:14px 16px 12px;border-radius:16px;background:var(--soft)}
@@ -49,7 +53,7 @@ h1{flex:1;margin:0;font:700 clamp(36px,9.5vw,48px)/1.05 Caveat,"Segoe Print","Br
 .sv{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:12px;border:0;border-radius:12px;background:var(--acc);color:var(--bg);font-size:17px;font-weight:700}
 .msg.bad{color:var(--acc);font-weight:700}
 </style>
-<claude-header><h1>Popis za kupovinu</h1><button class="ib" id="setb" type="button" aria-label="Postavke cijena"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="16" cy="6" r="2.3"/><circle cx="9" cy="12" r="2.3"/><circle cx="17" cy="18" r="2.3"/></svg></button></claude-header>
+<header><h1>Popis za kupovinu</h1><button class="ib" id="setb" type="button" aria-label="Postavke cijena"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="16" cy="6" r="2.3"/><circle cx="9" cy="12" r="2.3"/><circle cx="17" cy="18" r="2.3"/></svg></button></header>
 <section class="tot" aria-label="Iznos">
 <div class="big"><span id="sum">…</span><small id="sumlbl">ukupno za cijeli popis</small></div>
 <div class="split"><span>U košarici <b id="inb">…</b></span><span>Još za kupiti <b id="rest">…</b></span></div>
@@ -217,6 +221,9 @@ dialog h3{margin:0 0 8px;font-size:21px;overflow-wrap:anywhere}
 <div id="setl"></div>
 <p class="err" id="sete" hidden>Odaberi barem jedan lanac.</p>
 <p class="fine" id="setinfo"></p>
+<p class="fine">Popis je spremljen samo na ovom mobitelu. Spremi kopiju s vremena na vrijeme; vraćanje samo dodaje što nedostaje.</p>
+<div class="row2"><button class="gb" type="button" id="bkup">Spremi kopiju popisa</button><button class="gb" type="button" id="bkres">Vrati popis iz kopije</button></div>
+<input type="file" id="bkfile" accept=".json,application/json" hidden>
 <div class="row2"><button class="gb" type="button" id="setall">Odaberi sve</button><button class="pb" type="button" id="setok">Gotovo</button></div>
 </dialog>
 
@@ -278,9 +285,9 @@ const SECS = [
   ['blagajna', 'Na blagajni'], ['ostalo', 'Ostalo']
 ];
 const DEF_CHAINS = [['konzum', 'Konzum', 'a'], ['lidl', 'Lidl', 'b'], ['plodine', 'Plodine', 'c'], ['spar', 'Spar', 'd'], ['kaufland', 'Kaufland', 'e'], ['tommy', 'Tommy', 'f'], ['studenac', 'Studenac', 'g'], ['eurospin', 'Eurospin', 'h']];
-const ZX_URL = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+const ZX_URL = 'vendor/zxing.min.js';
 const KNOWN = new Set(SECS.map(s => s[0]));
-const HARD = ['invalid_argument', 'quota_exceeded', 'revoked', 'not_granted', 'capability_disabled', 'capability_removed', 'transform_error'];
+const HARD = ['invalid_argument', 'quota_exceeded', 'revoked', 'not_granted', 'capability_disabled', 'capability_removed', 'transform_error', 'storage_error'];
 const FOR = new Set(['za', 's', 'sa', 'od', 'u', 'i', 'na', 'bez']);
 const PREMOD = /^(cokolad|coksa|kakao|body|sojin|bademov|kokosov|zob|rizin|kozj|ovcj|kondenz|kokic|kikirik|tus|losion|krem)/;
 const SYN = { krompir: ['krumpir'], krompira: ['krumpir'], orasi: ['orah', 'oras'], oraha: ['orah', 'oras'], orah: ['oras'], paradajz: ['rajcic'], kafa: ['kava'], hljeb: ['kruh'], mleko: ['mlijek'], sargarepa: ['mrkv'], pasulj: ['grah'], jaje: ['jaj'], jaja: ['jaj'], piletina: ['pilec', 'pilet'], piletine: ['pilec', 'pilet'], govedina: ['goved', 'junet'], svinjetina: ['svinj'] };
@@ -440,7 +447,7 @@ function applySel() {
 }
 
 async function getText(name, total) {
-  const urls = D.date ? ['data/' + name + '?v=' + encodeURIComponent(D.date), 'data/' + name] : ['data/' + name];
+  const urls = [D.date ? 'data/' + name + '?v=' + encodeURIComponent(D.date) : 'data/' + name];
   let r = null;
   for (const u of urls) {
     try { r = await fetch(u); if (r.ok) break; } catch (e) { r = null; }
@@ -501,6 +508,7 @@ async function loadData() {
   try { await ingest(await getText('tail.csv', bytes['tail.csv'])); D.st = 'all'; }
   catch (e) { D.tailFail = true; }
   tailDone(); dataNote(); draw(); refreshSug();
+  if (D.st !== 'fail' && navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage({ keep: D.date })).catch(() => {});
   if (!('BarcodeDetector' in window)) setTimeout(() => { zxing().catch(() => {}); }, 1500);
 }
 function dataNote(got, total) {
@@ -1559,14 +1567,71 @@ copyb.addEventListener('click', async () => {
 });
 $('cpx').addEventListener('click', () => hide('cpd'));
 $('tb').addEventListener('click', () => { const f = tFn; untoast(); if (f) f(); });
-addEventListener('claude:export', e => {
-  const r = [];
-  for (const [k, label] of SECS) for (const v of inSec(k)) {
-    const pr = priceOf(v);
-    r.push({ Odjel: label, Artikl: v.name, 'Količina': String(v.n) + (v.qty ? ' (' + v.qty + ')' : ''), 'Cijena': pr.u == null ? '' : (pr.kind === 'typ' ? '≈ ' : '') + eur(pr.u * v.n), Marka: v.br, Proizvod: v.pn, Barkod: v.ean, Uzeto: v.done ? 'da' : 'ne' });
-  }
-  e.detail.setRows('#list', r);
+/* ---------- backup copy (JSON file) ---------- */
+const nArt = n => n + (n === 1 ? ' artikl' : n < 5 ? ' artikla' : ' artikala');
+$('bkup').addEventListener('click', () => {
+  const docs = {};
+  for (const it of items.values()) docs['items/' + it.id] = Object.assign({}, it.raw, pend[it.id] || {});
+  if (tpl) docs['meta/standard'] = tpl;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'popis-za-kupovinu', v: 1, at: Date.now(), docs })], { type: 'application/json' }));
+  a.download = 'popis-za-kupovinu-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast('Kopija popisa je spremljena: ' + nArt(items.size) + '.');
 });
+$('bkres').addEventListener('click', () => $('bkfile').click());
+$('bkfile').addEventListener('change', async () => {
+  const f = $('bkfile').files[0];
+  $('bkfile').value = '';
+  if (!f || !canWrite()) return;
+  let docs = null;
+  try { const j = JSON.parse(await f.text()); if (j && j.app === 'popis-za-kupovinu' && j.docs && typeof j.docs === 'object') docs = j.docs; } catch (e) {}
+  if (!docs) { toast('Ovo nije kopija popisa. Odaberi datoteku popis-za-kupovinu-….json'); return; }
+  const made = [];
+  for (const [p, d] of Object.entries(docs)) {
+    if (!p.startsWith('items/') || !d || typeof d !== 'object') continue;
+    const v = clean(p.slice(6), d);
+    if (findDup(v.name, v.ean, v.br)) continue;
+    try { made.push(await create(Object.assign({}, d, { added: true }))); }
+    catch (e) { toast('Nije sve vraćeno iz kopije. Pokušaj ponovno.'); break; }
+  }
+  const t = !tpl && cleanTpl(docs['meta/standard']);
+  if (t) await writeTpl(t);
+  hide('setd');
+  if (made.length) toast('Vraćeno iz kopije: ' + nArt(made.length) + '.', 'Poništi', async () => { for (const id of made) await remove(id, true); });
+  else toast('Sve iz kopije već je na popisu.');
+});
+
+/* ---------- storage: this phone (localStorage, same API shape the artifact database had) ---------- */
+// shortcut: the whole list is one JSON blob, fine under ~1000 items; a shared list later means a server adapter with this same API
+const DBKEY = 'kupovina.db';
+function localDb() {
+  const read = () => { try { return JSON.parse(localStorage.getItem(DBKEY) || '{}') || {}; } catch (e) { return {}; } };
+  const write = all => { try { localStorage.setItem(DBKEY, JSON.stringify(all)); } catch (e) { throw { code: e && e.name === 'QuotaExceededError' ? 'quota_exceeded' : 'storage_error', message: String(e) }; } };
+  const subs = new Set();
+  const emit = () => { const all = read(); for (const f of [...subs]) f(all); };
+  addEventListener('storage', e => { if (e.key === DBKEY) emit(); });
+  const dsnap = (id, d) => ({ id, exists: d !== undefined, data: () => d, metadata: { fromCache: false } });
+  const ref = (c, id) => {
+    const p = c + '/' + id;
+    return {
+      id,
+      set: async body => { const all = read(); all[p] = JSON.parse(JSON.stringify(body)); write(all); emit(); },
+      update: async fields => { const all = read(); if (!all[p]) throw { code: 'invalid_argument', message: 'no ' + p }; Object.assign(all[p], JSON.parse(JSON.stringify(fields))); write(all); emit(); },
+      delete: async () => { const all = read(); delete all[p]; write(all); emit(); },
+      onSnapshot: next => { const f = all => next(dsnap(id, all[p])); subs.add(f); f(read()); return () => subs.delete(f); }
+    };
+  };
+  const docsOf = (all, c) => Object.keys(all).filter(k => k.startsWith(c + '/')).sort().map(k => dsnap(k.slice(c.length + 1), all[k]));
+  return {
+    collection: c => ({
+      doc: id => ref(c, id || Date.now().toString(36) + Math.random().toString(36).slice(2, 8)),
+      onSnapshot: next => { const f = all => next({ docs: docsOf(all, c), metadata: { fromCache: false } }); subs.add(f); f(read()); return () => subs.delete(f); }
+    }),
+    doc: p => { const i = p.indexOf('/'); return ref(p.slice(0, i), p.slice(i + 1)); }
+  };
+}
 
 /* ---------- db subscription ---------- */
 const slow = setTimeout(() => {
@@ -1591,28 +1656,20 @@ function listen() {
     draw();
   });
 }
-(async () => {
-  let d = null;
-  try { d = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('db') : null; } catch (e) { d = null; }
-  if (!d) {
-    clearTimeout(slow);
-    note('slow');
-    dead = 'Popis se ovdje ne može otvoriti. Otvori ga u aplikaciji Claude dok si prijavljen.';
-    note('dead', dead);
-    draw();
-    return;
-  }
+let d = null;
+try { localStorage.getItem(DBKEY); d = localDb(); } catch (e) { d = null; }
+if (!d) {
+  clearTimeout(slow);
+  note('slow');
+  dead = 'Popis se ne može otvoriti na ovom mobitelu. Isključi privatni način ili oslobodi prostor, pa otvori aplikaciju ponovno.';
+  note('dead', dead);
+} else {
   db = d;
-  draw();
   listen();
   listenTpl();
-})();
-
-/* keep a half-typed item across page updates */
-const hot = window.claude && window.claude.hot;
-if (hot && typeof hot.snapshot === 'function') { try { hot.snapshot(() => ({ draft: inp.value })); } catch (e) {} }
-const boot = data => { if (data && typeof data.draft === 'string' && !inp.value) { inp.value = data.draft.slice(0, 80); refreshSug(); } };
-try { if (hot && typeof hot.ready === 'function') hot.ready(boot); else boot(hot && hot.data); } catch (e) {}
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
+if ('serviceWorker' in navigator && !window.Capacitor) navigator.serviceWorker.register('sw.js').catch(() => {}); // the Android app has its files built in
 
 draw();
 loadData();

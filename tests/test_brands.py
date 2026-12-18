@@ -1,6 +1,6 @@
 """Brand picker (all brands from all chains), standard list, clearing bought items, super ušteda with a locked brand."""
 import asyncio, json, sys
-from helpers import FIX, OUT, ZX, async_playwright, launch, run_standalone, seed_items, storage_mock
+from helpers import FIX, OUT, async_playwright, launch, run_standalone, seed_items, storage_mock
 seed = seed_items()
 seed["krompir"].update(n=2, q="krumpir 5 kg"); seed["maslac"].update(n=3); seed["mlijeko"].update(n=3, q="mlijeko 1 l")
 MOCK = storage_mock(seed)
@@ -11,9 +11,8 @@ def ok(c, label):
 async def main(URL):
     async with async_playwright() as p:
         b = await launch(p)
-        page = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+        page = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, service_workers="block")
         await page.route("**/fonts.g*/**", lambda r: r.abort())
-        await page.route("https://cdn.jsdelivr.net/**", lambda r: r.fulfill(status=200, body=ZX, content_type="application/javascript"))
         errs = []
         page.on("pageerror", lambda e: errs.append(str(e)))
         page.on("console", lambda m: m.type == "error" and "ERR_FAILED" not in m.text and errs.append(m.text))

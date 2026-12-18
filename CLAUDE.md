@@ -1,8 +1,8 @@
 # Popis za kupovinu — shopping list app
 
 Ivan's personal shopping-list app for Croatian supermarkets. It was built and used as a claude.ai
-artifact; this folder is an exact working copy of that version (17. 12. 2026.), moved here so it can
-become a standalone app on Ivan's own server. The claude.ai version keeps running separately.
+artifact; on 18. 12. 2026. this copy was made standalone (list stored on the phone, installable PWA,
+offline in the shop). The claude.ai version keeps running separately. Decisions and why: COUNCIL.md.
 
 ## Working with Ivan
 - Ivan writes in English. The app's UI is Croatian: keep every text the user sees in Croatian.
@@ -23,13 +23,21 @@ become a standalone app on Ivan's own server. The claude.ai version keeps runnin
 - "Super ušteda": the cheapest comparable version of each item, grouped per store, the best 1–5 store
   combinations and what each saves (recommends another store only if it saves at least 3 € or 5 %).
 - "Standardni popis": save the current list as a default list and add it back later without duplicates.
-- Settings: which chains count for prices (saved per device).
+- Settings: which chains count for prices (saved per device); backup copy of the list as a JSON file and
+  restore from it (restore only adds what is missing).
+- The list is stored on the phone (localStorage, key `kupovina.db`) behind a Firestore-shaped `localDb()`.
+- Installable PWA: `app/manifest.webmanifest`, `app/sw.js` (app shell cached, price files cached per day,
+  meta.json always from the network). Needs HTTPS or localhost to be active; over plain http the app still works.
 
 ## Folder layout
 - `app/index.html` — the whole app: HTML, CSS and vanilla JS in one file, no build step. Only outside
-  dependency: ZXing (barcode reader) from jsDelivr, loaded lazily when the phone has no BarcodeDetector.
-- `app/data/` — price files (meta.json, base.csv, tail.csv, brands.json). Generated: never edit by hand.
+  dependency: ZXing (barcode reader) in `app/vendor/`, loaded lazily when the phone has no BarcodeDetector.
+- `app/sw.js`, `app/manifest.webmanifest`, `app/icon-*.png` (drawn by `tools/make_icons.py`) — the PWA bits.
+- `app/data/` — price files (meta.json, base.csv, tail.csv, brands.json). Generated: never edit by hand,
+  and never commit regenerated files automatically (11 MB a day would bloat the repository).
 - `tools/build_prices.py` — downloads the newest cijene.dev archive and regenerates app/data safely.
+- `android/`, `capacitor.config.json`, `package.json` — the Android app: the same `app/` packed into an APK by
+  Capacitor, no server needed. How to build and install it: docs/ANDROID.md.
 - `tests/` — Playwright browser tests; `tests/run_all.py` runs them all.
 - `docs/ARCHITECTURE.md` — how it works inside (storage API, data format, prices, search, scanning,
   super ušteda). Read it before changing any of those.
@@ -40,23 +48,23 @@ become a standalone app on Ivan's own server. The claude.ai version keeps runnin
   and add checks for every new feature. They start their own local server and use Playwright's Chromium,
   or the installed Chrome or Edge. Screenshots of the last run: `tests/out/`.
 - Look at the app: `python -m http.server 8000 --directory app`, then open http://localhost:8000
-  (prices and search work there; the list, adding and scanning need storage, see below).
+  (everything works there; only installing and offline use need HTTPS).
+- Android APK: `npm run android:apk` → `android/app/build/outputs/apk/debug/app-debug.apk` (docs/ANDROID.md).
 - Refresh prices: `python tools/build_prices.py` (downloads about 370 MB, builds in about a minute,
   needs about 1 GB RAM, skips the download when already up to date, leaves app/data untouched on any error).
 
-## First thing to fix: storage
-The list is stored in the claude.ai artifact database: `await window.claude.use('db')` returns a
-Firestore-like API (collection `items`, document `meta/standard`, onSnapshot/set/update/delete).
-Outside claude.ai `window.claude` doesn't exist, so the page shows prices but says the list can't be opened.
-Every storage call is in a few functions: `listen`/`onSnap`, `patch`/`flush`, `create`, `remove`,
-`writeTpl`/`loadTpl`/`listenTpl`, the "clear bought" handler and the start-up block at the end of the script.
-Put them behind one small storage module, keep the document shapes from docs/ARCHITECTURE.md, keep the
-offline-safe behaviour (queued writes, undo), and update the fake in `tests/helpers.py` to match.
+## Storage
+The list lives on the phone: `localDb()` in app/index.html keeps every document under one localStorage
+key (`kupovina.db`: `items/<id>` and `meta/standard`) and exposes the same Firestore-shaped API the
+claude.ai database had (collection/doc/onSnapshot/set/update/delete, `snap.metadata.fromCache`, errors as
+`{code}`: `quota_exceeded`, `invalid_argument`, `storage_error`). All app code and the tests talk to that
+API only, so a shared backend later is one more adapter with the same ten methods. `tests/helpers.py`
+seeds that key and reads it back through `window.__items` / `window.__cols`.
 
 ## Goals for the standalone version (agree the order and details with Ivan first)
-1. Storage outside claude.ai. Decide with Ivan: only his phone (IndexedDB) or shared with family on
-   several phones (a small API on his server with SQLite, or a hosted database such as Supabase).
-2. Installable PWA that works offline in the shop: manifest, service worker caching index.html and app/data.
+1. Done: storage on the phone, backup/restore, PWA shell. Open: shared list for the family (Firebase
+   Spark is free and Firestore-shaped; Supabase's free tier pauses after a week idle; or his own API).
+2. Done: manifest + service worker. Active only on HTTPS or localhost, so it needs goal 5 to matter.
 3. Live camera scanning (getUserMedia + BarcodeDetector, ZXing fallback); needs HTTPS (localhost is fine
    for testing). Keep the photo method as a fallback.
 4. Daily price refresh on the server: run `tools/build_prices.py` on a schedule (cron or a systemd timer on
@@ -71,12 +79,12 @@ Selling the app, showing ads or using it in a business needs their paid plan, so
 anything like that. Download at most once a day and keep the clear User-Agent the script sends.
 
 ## When Ivan's first message is just "start"
-1. Read docs/ARCHITECTURE.md.
-2. If this folder is not a git repository yet: `git init`, then commit everything with the message
-   "Starting point: version from the Claude artifact (17. 12. 2026.)". If Git or Python is missing,
-   give Ivan the exact install command (winget) and wait for him.
+1. Read docs/ARCHITECTURE.md and COUNCIL.md (its "Open items" list is what still needs Ivan).
+2. If Git or Python is missing, give Ivan the exact install command (winget) and wait for him.
 3. Install the requirements and run `python tests/run_all.py`; report the result in one line.
-4. Ask Ivan, in one short message, what decides the plan: who uses the list (only him, or family on
-   several phones), what server he has (system, always on, domain or not), and whether the app must
-   work without internet in the shop.
-5. Propose a short step-by-step plan for the goals above and wait for his OK before changing code.
+4. Ask Ivan, in one short message, the open items: hosting (free GitHub/Cloudflare Pages vs his own
+   server), only his phone or family sharing, and whether the claude.ai list should be re-typed once.
+5. Propose a short step-by-step plan and wait for his OK before changing code.
+
+To try it on the phone today: `python -m http.server 8000 --directory app` on the PC, phone on the same
+Wi-Fi opens `http://<pc-ip>:8000`. List, prices and photo scanning work there; install and offline need HTTPS.

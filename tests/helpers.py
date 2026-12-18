@@ -1,7 +1,7 @@
 """Shared pieces for the browser tests.
 
 - a local web server for app/ on a free port (nothing to start by hand)
-- a stand-in for the claude.ai storage API (window.claude.use('db')) that the app uses today
+- a seed for the app's own storage (localStorage key kupovina.db) and live views of it for the checks
 - the original 14-item list as test data
 - a browser that works on Windows, macOS and Linux: Playwright's own Chromium if installed,
   else the installed Google Chrome, else Microsoft Edge (always present on Windows),
@@ -23,7 +23,6 @@ APP = ROOT / "app"
 FIX = HERE / "fixtures"           # barcode photos used by the scan tests
 OUT = HERE / "out"                # screenshots from the last run (not kept in git)
 OUT.mkdir(exist_ok=True)
-ZX = (HERE / "vendor" / "zxing.min.js").read_bytes()   # served instead of the CDN copy, so tests work offline
 
 
 def start_server():
@@ -31,7 +30,8 @@ def start_server():
     class Quiet(http.server.SimpleHTTPRequestHandler):
         extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
                           ".js": "application/javascript", ".json": "application/json",
-                          ".csv": "text/plain; charset=utf-8", ".html": "text/html; charset=utf-8"}
+                          ".csv": "text/plain; charset=utf-8", ".html": "text/html; charset=utf-8",
+                          ".webmanifest": "application/manifest+json"}
 
         def log_message(self, *args):
             pass
@@ -70,35 +70,22 @@ def seed_items():
 
 
 def storage_mock(seed, extra=None):
-    """Init script that fakes window.claude.use('db') (collections of docs, onSnapshot, set/update/delete).
-    The test reads the data back through window.__items (the 'items' collection) and window.__cols."""
-    data = {"items": seed}
-    if extra:
-        data.update(extra)
+    """Init script that seeds the app's own storage (localStorage key kupovina.db, one entry per document path,
+    only when it is still empty) and exposes window.__items / __store (the 'items' collection) and window.__cols
+    as live Maps read from it, so tests can check what was saved."""
+    docs = {"items/" + i: d for i, d in seed.items()}
+    for c, col in (extra or {}).items():
+        docs.update({c + "/" + i: d for i, d in col.items()})
     return """
 (() => {
-  const cols = new Map(Object.entries(%s).map(([c, docs]) => [c, new Map(Object.entries(docs))]));
-  const colOf = c => { if (!cols.has(c)) cols.set(c, new Map()); return cols.get(c); };
-  const cl = new Map(), dl = new Map();
-  const dsnap = (id, d) => ({ id, exists: !!d, data: () => d ? Object.freeze({...d}) : undefined, metadata: {fromCache:false, hasPendingWrites:false} });
-  const qsnap = c => { const m = colOf(c); return { docs: [...m.keys()].sort().map(id => dsnap(id, m.get(id))), size: m.size, empty: !m.size, metadata: {fromCache:false, hasPendingWrites:false}, docChanges: () => [] }; };
-  const emit = (c, id) => { (cl.get(c) || []).forEach(f => f(qsnap(c))); (dl.get(c + '/' + id) || []).forEach(f => f(dsnap(id, colOf(c).get(id)))); };
-  const ref = (c, id) => ({ id, path: c + '/' + id,
-    update: async d => { const m = colOf(c); if (!m.has(id)) throw {code:'invalid_argument', message:'x'}; m.set(id, {...m.get(id), ...d}); emit(c, id); await new Promise(r=>setTimeout(r,30)); },
-    set: async d => { colOf(c).set(id, JSON.parse(JSON.stringify(d))); emit(c, id); await new Promise(r=>setTimeout(r,15)); },
-    delete: async () => { colOf(c).delete(id); emit(c, id); },
-    get: async () => dsnap(id, colOf(c).get(id)),
-    onSnapshot: (next, err) => { const k = c + '/' + id; if (!dl.has(k)) dl.set(k, new Set()); dl.get(k).add(next); setTimeout(() => next(dsnap(id, colOf(c).get(id))), 60); return () => dl.get(k).delete(next); } });
-  const db = {
-    collection: c => ({ path: c, doc: id => ref(c, id || 'm' + Math.random().toString(36).slice(2, 10)),
-      onSnapshot: (next, err) => { if (!cl.has(c)) cl.set(c, new Set()); cl.get(c).add(next); setTimeout(() => next(qsnap(c)), 100); return () => cl.get(c).delete(next); } }),
-    doc: p => { const [c, id] = p.split('/'); return ref(c, id); }
-  };
-  window.__cols = cols;
-  window.__items = colOf("items"); window.__store = window.__items;
-  window.claude = { use: async n => n === 'db' ? db : null };
+  if (!localStorage.getItem('kupovina.db')) localStorage.setItem('kupovina.db', %s);
+  const all = () => JSON.parse(localStorage.getItem('kupovina.db') || '{}');
+  const col = c => new Map(Object.entries(all()).filter(([p]) => p.startsWith(c + '/')).map(([p, d]) => [p.slice(c.length + 1), d]));
+  Object.defineProperty(window, '__items', { get: () => col('items') });
+  Object.defineProperty(window, '__store', { get: () => col('items') });
+  Object.defineProperty(window, '__cols', { get: () => { const m = new Map(); for (const p of Object.keys(all())) { const c = p.split('/')[0]; if (!m.has(c)) m.set(c, col(c)); } return m; } });
 })();
-""" % json.dumps(data, ensure_ascii=False)
+""" % json.dumps(json.dumps(docs, ensure_ascii=False))
 
 
 def run_standalone(main):
