@@ -13,7 +13,7 @@ hears about the deletion. Members are phones: joining with the household code gi
 no accounts, no passwords. docs/HOUSEHOLD.md explains the flows; the API is listed at the bottom.
 """
 import re
-import argparse, base64, functools, hashlib, http.server, json, os, secrets, sqlite3, sys, threading, time, urllib.parse, urllib.request
+import argparse, base64, functools, hashlib, http.server, io, json, os, secrets, sqlite3, sys, threading, time, urllib.parse, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -405,8 +405,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not segno:
             return self.send(404, {"error": "pip install segno for QR codes"})
         link = invite_link(self.headers, h["code"])
-        svg = segno.make(link, error="m").svg_inline(scale=6, dark="#151a2c", light=None)
-        data = svg.encode()
+        buf = io.BytesIO()
+        segno.make(link, error="m").save(buf, kind="svg", scale=6, dark="#151a2c", light=None, xmldecl=False)  # with xmlns: svg_inline() leaves it out and an <img> then shows nothing
+        data = buf.getvalue()
         self.send_response(200)
         self.cors()
         self.send_header("Content-Type", "image/svg+xml")
