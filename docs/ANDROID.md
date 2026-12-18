@@ -59,7 +59,7 @@ kućanstvo" shows an "Adresa poslužitelja" field (today the dev tunnel address,
 `https://xwx1hrnw-8000.euw.devtunnels.ms`), and joining with the full invite link fills it in by itself.
 The address is remembered. When the server moves, members re-join with a new link.
 
-Two Capacitor plugins are in: `@capacitor/share` (the Android share sheet for "Podijeli pozivnicu"; the
+Three Capacitor plugins are in: `@capacitor/app` (back button), `@capacitor/share` (the Android share sheet for "Podijeli pozivnicu"; the
 WebView has no Web Share API) and `@capacitor/app-launcher` (opens the ntfy link in the ntfy app instead of
 inside the WebView). The web version uses the browser's own share and `window.open`; "Kopiraj pozivnicu"
 is the fallback that always works.
@@ -81,8 +81,8 @@ Android 11 and older come from `python tools/make_icons.py android`. On a WebVie
 
 - Prices are frozen at build time. A later step can make the app fetch newer price files from a server
   when it has internet, falling back to the built-in ones.
-- The Android back button closes the app even when a dialog is open (no data is lost). A small
-  `@capacitor/app` back-button handler would fix it.
+- The Android back button (`@capacitor/app`, `goBack()` in index.html) closes the topmost dialog or the
+  camera first, then returns from a list to the home screen, and leaves the app only from the home screen.
 - The list is in the WebView's localStorage. Android keeps it across updates; clearing the app's data or
   uninstalling deletes it, so use "Spremi kopiju popisa" in settings now and then.
 - Icons: `python tools/make_icons.py android` redraws the launcher icons from the same tick.

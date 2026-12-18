@@ -1817,6 +1817,7 @@ function goHome() {
 function openList(m) {
   if (m === 'kuc' && !remote) { openHH(); return; }
   setMode(m);
+  if (screen === 'home' && !window.Capacitor) { try { history.pushState({ list: m }, ''); } catch (e) {} }
   screen = 'list';
   $('home').hidden = true; $('lview').hidden = false; $('back').hidden = false;
   $('h1t').textContent = m === 'kuc' ? 'Kućanstvo' + (kuc && kuc.name ? ' ' + kuc.name : '') : 'Moj popis';
@@ -1836,6 +1837,18 @@ function drawHome() {
   } else { $('tkv').textContent = '—'; $('tks').textContent = 'Napravi ili se pridruži'; $('tkn').hidden = true; }
   const me = kuc && memberOf(kuc.uid);
   $('tps').textContent = !kuc ? 'Ime, uloga i obavijesti, kad budeš u kućanstvu' : me ? [me.name, me.tag, isOwner() ? 'glavni član' : '', me.ntfy ? 'obavijesti uključene' : ''].filter(Boolean).join(' · ') : 'Učitavam…';
+}
+/* back: close what is on top first, then the list goes back to the home screen; only from there does the app leave */
+function goBack() {
+  const open = [...document.querySelectorAll('dialog[open]')];
+  if (open.length) { const d = open[open.length - 1]; if (d.id === 'livd') liveStop(); else hide(d.id); return true; }
+  if (screen === 'list') { goHome(); return true; }
+  return false;
+}
+if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+  window.Capacitor.Plugins.App.addListener('backButton', () => { if (!goBack()) window.Capacitor.Plugins.App.exitApp(); });
+} else {
+  addEventListener('popstate', () => { if (screen === 'list') goHome(); }); // browser back from a list returns home
 }
 $('tilem').addEventListener('click', () => openList('moj'));
 $('tilek').addEventListener('click', () => openList('kuc'));
