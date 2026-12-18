@@ -1,0 +1,18 @@
+# downloaded cijene.dev archives (about 370 MB each) and half-finished builds
+downloads/
+app/data.new/
+*.part
+# test screenshots
+tests/out/
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# editors and OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+# later, if Node is used
+node_modules/

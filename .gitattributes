@@ -1,0 +1,7 @@
+# Same line endings (LF) on Windows and on a Linux server, so files never change just by being copied.
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.zip binary
+# Windows batch files need CRLF
+*.cmd text eol=crlf
