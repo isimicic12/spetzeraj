@@ -57,6 +57,6 @@ forward). Done with `getUserMedia` plus the existing decoders, no plugin; the ph
 - **Family sharing: done** on his own server (docs/HOUSEHOLD.md). Still open: HTTPS in front of it when it moves to the Pi.
 - **The claude.ai list is not migrated.** The standalone list starts empty; "Standardni popis" is the practical way to seed it once.
 - **Publishing app/data on a public URL redistributes cijene.dev data**: check their non-commercial terms once, or keep the site unlisted.
-- **Google Fonts** load from Google (fails offline, falls back to system fonts): self-host the two files if the shop UI looks off.
+- **Google Fonts: dropped** (18. 12. 2026.). Ivan found the web fonts ugly (slashed zeros, handwritten title, huge fallback title offline); the app now uses the phone's own font. Nothing loads from Google any more.
 - Server cache headers once hosted: `no-cache` for index.html, sw.js, manifest and data/meta.json; `immutable` for versioned data files.
 - Later: scan polish (R9: tail-load cap), daily price refresh job, price history.

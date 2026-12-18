@@ -22,7 +22,6 @@ async def main(URL):
         b = await launch(p)
         ctx = await b.new_context(viewport={"width": 360, "height": 780}, accept_downloads=True)
         page = await ctx.new_page()
-        await page.route("**/fonts.g*/**", lambda r: r.abort())
         await page.add_init_script(storage_mock(seed_items()))
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))

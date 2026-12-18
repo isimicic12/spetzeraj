@@ -13,7 +13,6 @@ async def main(URL):
         b = await launch(p)
         ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, service_workers="block")
         page = await ctx.new_page()
-        await page.route("**/fonts.g*/**", lambda r: r.abort())
         errs = []
         page.on("pageerror", lambda e: errs.append(str(e)))
         page.on("console", lambda m: m.type == "error" and "ERR_FAILED" not in m.text and errs.append(m.text))

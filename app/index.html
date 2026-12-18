@@ -8,16 +8,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@700&display=swap">
 <style>
 :root{--bg:#fff;--ink:#151a2c;--pen:#2741a8;--line:#d5def0;--soft:#eff3fb;--mut:#6a7290;--acc:#d33a1f}
 @supports (color:light-dark(#fff,#000)){:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12151d);--ink:light-dark(#151a2c,#eef1f8);--pen:light-dark(#2741a8,#9db0ff);--line:light-dark(#d5def0,#2b3243);--soft:light-dark(#eff3fb,#1b2030);--mut:light-dark(#6a7290,#8d95ab);--acc:light-dark(#d33a1f,#ff7a5c)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg)}
-body{color:var(--ink);font:17px/1.4 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{color:var(--ink);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
 main{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 170px max(16px,env(safe-area-inset-left,0px))}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
@@ -35,8 +32,8 @@ button{cursor:pointer;touch-action:manipulation}
 <main>
 
 <style>
-header{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-top:16px}
-h1{flex:1;margin:0;font:700 clamp(36px,9.5vw,48px)/1.05 Caveat,"Segoe Print","Bradley Hand",cursive;color:var(--pen)}
+header{display:flex;align-items:center;gap:8px;padding-top:max(16px,env(safe-area-inset-top,0px))}
+h1{flex:1;margin:0;font-size:clamp(22px,6.5vw,30px);font-weight:800;line-height:1.1;letter-spacing:-.02em;color:var(--pen);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{display:grid;place-items:center;width:46px;height:46px;border:2px solid var(--line);border-radius:12px;background:none;color:var(--pen)}
 .tot{margin-top:10px;padding:14px 16px 12px;border-radius:16px;background:var(--soft)}
 .big{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
@@ -50,7 +47,7 @@ h1{flex:1;margin:0;font:700 clamp(36px,9.5vw,48px)/1.05 Caveat,"Segoe Print","Br
 .meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 12px;margin:8px 0 0;font-size:14px;color:var(--mut)}
 .lnk{min-height:32px;padding:0;border:0;background:none;color:var(--pen);font-size:14px;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px}
 .msg{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:15px}
-.sv{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:12px;border:0;border-radius:12px;background:var(--acc);color:var(--bg);font-size:17px;font-weight:700}
+.sv{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:12px;padding:0 12px;border:0;border-radius:12px;background:var(--acc);color:var(--bg);font-size:16px;font-weight:700}
 .msg.bad{color:var(--acc);font-weight:700}
 .seg{display:flex;gap:8px;margin-top:12px}
 .seg>button:not(.ib){flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border:2px solid var(--line);border-radius:12px;background:none;color:var(--pen);font-weight:700}

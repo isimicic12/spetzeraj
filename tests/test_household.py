@@ -26,7 +26,6 @@ def start_household_server():
 async def open_phone(b, base, seed, path="/index.html"):
     ctx = await b.new_context(viewport={"width": 360, "height": 780}, service_workers="block")
     page = await ctx.new_page()
-    await page.route("**/fonts.g*/**", lambda r: r.abort())
     await page.add_init_script(storage_mock(seed))
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))

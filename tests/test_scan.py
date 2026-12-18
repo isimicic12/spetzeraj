@@ -23,7 +23,6 @@ async def main(URL):
                              f"--use-file-for-fake-video-capture={feed}"])
         ctx = await b.new_context(viewport={"width": 360, "height": 780}, permissions=["camera"], service_workers="block")
         page = await ctx.new_page()
-        await page.route("**/fonts.g*/**", lambda r: r.abort())
         await page.add_init_script(storage_mock(seed_items()))
         await page.add_init_script("window.__buzz = []; navigator.vibrate = ms => (window.__buzz.push(ms), true);")
         errors = []
