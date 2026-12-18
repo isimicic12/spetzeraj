@@ -34,6 +34,7 @@ async def main(URL):
         await page.click("#scanb")
         await page.wait_for_selector("#livd[open]", timeout=15000)
         ok(await page.evaluate("!!document.querySelector('#livv').srcObject"), "camera stream attached to the video")
+        ok(await page.evaluate("getComputedStyle(document.querySelector('.dock')).display === 'none' && document.querySelector('#livd').getBoundingClientRect().height >= innerHeight - 1"), "scanner fills the screen and the scan buttons are gone")
         await page.wait_for_selector("#scd[open]", timeout=40000)
         await page.screenshot(path=str(OUT / "scan-live.png"))
         btns = await page.eval_on_selector_all("#scb button", "els => els.map(e => e.textContent)")
@@ -49,6 +50,15 @@ async def main(URL):
         await page.click("#livx")
         ok(not await page.evaluate("document.querySelector('#livd').open") and not await page.evaluate("!!document.querySelector('#livv').srcObject"),
            "Gotovo closes the scanner and releases the camera")
+        ok(await page.evaluate("getComputedStyle(document.querySelector('.dock')).display !== 'none'"), "scan buttons are back")
+
+        # two photos from the gallery in one go
+        await page.click("#scanb")
+        await page.wait_for_selector("#livd[open]", timeout=15000)
+        await page.set_input_files("#gal", [str(FIX / "aperol.jpg"), str(FIX / "squish.jpg")])
+        await page.wait_for_function("[...window.__items.values()].filter(d => d.ean === '8002230000302' || d.ean === '0191726887959').length === 2", timeout=90000)
+        await page.wait_for_function("document.querySelector('#tt').textContent.startsWith('Pročitano: 2 barkoda')", timeout=15000)
+        ok(not await page.evaluate("document.querySelector('#livd').open"), "gallery import: both barcodes added as taken, camera closed, one summary")
         ok(not errors, "no script errors", str(errors)[:300])
         await ctx.close()
         await b.close()

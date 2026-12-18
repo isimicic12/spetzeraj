@@ -143,7 +143,10 @@ brand): a ticked one goes back on the list, otherwise only the count is updated.
 when `getUserMedia` exists (HTTPS, localhost, or inside the Android app). Frames are decoded in a loop:
 BarcodeDetector where the browser has it, else ZXing on a 960 px canvas of the video. Every code goes
 to `handleEan`; a code that stays in view is counted once (`liveFound`, 2.5 s after it was last seen),
-the phone vibrates on each hit, decoding pauses while the "which item is it" dialog is open, and the
+the phone vibrates on each hit, decoding pauses while the "which item is it" dialog is open, the dialog
+fills the screen (`#livd[open]`, `body.scanning` hides the dock), "Iz galerije" (`#gal`, multiple) decodes
+each picture with `decode()` and feeds the codes to `handleEan` one at a time, waiting for the match dialog
+between them, then shows one summary toast, and the
 camera is released on "Gotovo" or when the app goes to the background. "Slikaj umjesto toga" and plain
 http fall back to the photo input (`<input type=file accept=image/* capture=environment>`); `decode()`
 uses BarcodeDetector if present, else ZXing (pinned 0.21.3, our copy in `app/vendor/`, so it works without

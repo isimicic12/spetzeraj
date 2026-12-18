@@ -25,8 +25,9 @@ offline in the shop). The claude.ai version keeps running separately. Decisions 
 - Brand picker that offers every brand from every chain (e.g. mlijeko → Dukat, Moja Kravica, K Plus, S-Budget…),
   also chains not selected in settings; changing an existing item into an exact product (item sheet).
 - Barcode scanning with the live camera, one product after another (EAN-13, EAN-8, UPC-A): ticks the item on
-  the list, or adds an unlisted product as already taken, with its price; a photo is the fallback and typing
-  the barcode by hand also works.
+  the list, or adds an unlisted product as already taken, with its price. The scanner fills the screen and
+  hides the scan buttons while open; "Iz galerije" reads several photos at once (one summary at the end),
+  "Slikaj" takes one photo, and typing the barcode by hand also works.
 - "Super ušteda": the cheapest comparable version of each item, grouped per store, the best 1–5 store
   combinations and what each saves (recommends another store only if it saves at least 3 € or 5 %).
 - "Standardni popis": save the current list as a default list and add it back later without duplicates.
