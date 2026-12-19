@@ -149,8 +149,10 @@ body.sel .sb2{display:block}
 .ok2::after{content:"";position:absolute;left:8px;top:1px;width:8px;height:16px;border:solid var(--ok);border-width:0 3.5px 3.5px 0;transform:rotate(45deg)}
 .on .ok2{visibility:visible}
 .tx{display:flex;flex-direction:column;gap:1px}
-.nm{font-size:19px;font-weight:700;overflow-wrap:anywhere}
-.nm em{margin-left:6px;font-style:normal;color:var(--pen)}
+.nm{display:flex;gap:8px;align-items:baseline;font-size:19px;font-weight:700}
+.nm>span{min-width:0;overflow-wrap:anywhere}
+.nm em,.qn{flex:none;display:inline-block;min-width:1ch;text-align:right;font-style:normal;color:var(--pen)}
+.qn{margin-right:8px}
 .sb{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
 .nt{font-size:14px;font-weight:700;color:var(--acc)}
 .on .nm,.on .sb{color:var(--mut);text-decoration:line-through;text-decoration-thickness:2px}
@@ -674,10 +676,11 @@ function mk(id) {
   const li = document.createElement('li');
   li.className = 'it';
   li.dataset.id = id;
-  li.innerHTML = '<button type="button" class="tk" role="checkbox" aria-checked="false"><span class="sb2" aria-hidden="true"></span><span class="tx"><span class="nm"><span></span><em hidden></em></span><span class="sb"></span><span class="nt"></span></span></button><button type="button" class="pc"><b></b><small></small></button><span class="ok2" aria-hidden="true"></span>';
+  li.innerHTML = '<button type="button" class="tk" role="checkbox" aria-checked="false"><span class="sb2" aria-hidden="true"></span><span class="tx"><span class="nm"><em></em><span></span></span><span class="sb"></span><span class="nt"></span></span></button><button type="button" class="pc"><b></b><small></small></button><span class="ok2" aria-hidden="true"></span>';
   rows.set(id, li);
   return li;
 }
+const qn = n => '<em class="qn">' + (n > 1 ? n : '') + '</em>';
 const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 function put(li, v, pr) {
   const on = v.done;
@@ -686,10 +689,9 @@ function put(li, v, pr) {
   const tk = li.firstElementChild, pc = li.children[1];
   tk.setAttribute('aria-checked', String(on));
   const [nm, sb, nt] = tk.lastElementChild.children;
-  setText(nm.firstElementChild, v.name);
-  const em = nm.lastElementChild;
-  setText(em, '× ' + v.n);
-  em.hidden = v.n < 2;
+  setText(nm.lastElementChild, v.name);
+  const em = nm.firstElementChild;
+  setText(em, v.n > 1 ? String(v.n) : ''); // empty slot keeps the names aligned
   let sub = '';
   const pnShort = v.pn ? v.pn.replace(/ · [^·]*$/, '') : '';
   if (v.pn && normName(pnShort) !== normName(v.name) && normName(v.pn) !== normName(v.name)) sub = v.pn;
@@ -863,9 +865,9 @@ async function create(body) {
 
 /* ---------- adding by name ---------- */
 function parseCount(s) {
-  let m = s.match(/^(\d{1,2})\s*(?:x|×|kom\.?|komada)\s*(.+)$/i) || s.match(/^([1-9])\s+(.+)$/);
+  let m = s.match(/^(\d{1,2})\s*(?:x|×|kom\.?|komada)\s*(.+)$/i) || s.match(/^([1-9]\d?)\s+(.+)$/);
   if (m && !/^(?:kg|g|dag|dkg|l|dl|ml|cl)\b/i.test(m[2])) return { n: +m[1], name: m[2].trim() };
-  m = s.match(/^(.+?)\s*(?:x|×)\s*(\d{1,2})$/i) || s.match(/^(.+?)\s+([1-9])\s*(?:kom\.?|komada)?$/i);
+  m = s.match(/^(.+?)\s*(?:x|×)\s*(\d{1,2})$/i) || s.match(/^(.+?)\s+([1-9]\d?)\s*(?:kom\.?|komada)?$/i);
   if (m) return { n: +m[2], name: m[1].trim() };
   return { n: 1, name: s };
 }
@@ -1527,7 +1529,7 @@ function renderSave() {
       const was = r.avg.u != null ? r.avg.u * v.n : null, diff = was != null ? was - m.c * v.n : 0;
       const swapped = r.own != null && m.k != null && m.k !== r.own;
       const ref = swapped ? 'umjesto ' + D.N[r.own] + ' (prosjek ' + eur(r.avg.u) + ')' : was != null ? (r.avg.kind === 'typ' ? 'prosjek ≈ ' : 'prosjek ') + eur(r.avg.u) : '';
-      h += '<li><span class="a"><b>' + esc(v.name) + (v.n > 1 ? ' × ' + v.n : '') + '</b><small>' + esc(pname + per) + '</small>' + (ref ? '<small>' + esc(ref) + '</small>' : '') + '</span>' +
+      h += '<li><span class="a"><b>' + qn(v.n) + esc(v.name) + '</b><small>' + esc(pname + per) + '</small>' + (ref ? '<small>' + esc(ref) + '</small>' : '') + '</span>' +
         '<span class="b">' + esc(eur(m.c * v.n)) + (diff > 0 ? '<small>−' + esc(eur(diff)) + '</small>' : '') + '</span></li>';
     }
     h += '</ul></section>';
@@ -1591,7 +1593,7 @@ function renderTpl() {
     box.innerHTML = '<p class="svx">Još nemaš standardni popis. Složi popis kakav ti treba svaki put pa ga spremi ovdje.</p>';
   } else {
     box.innerHTML = '<p class="svx"><b>' + tpl.items.length + (tpl.items.length === 1 ? ' artikl' : tpl.items.length < 5 ? ' artikla' : ' artikala') + '</b>' + (tpl.at ? ' · spremljeno ' + esc(hrTime(tpl.at)) : '') + '</p><ul class="tpl">' +
-      tpl.items.map((t, i) => '<li><span><b>' + esc(t.name) + (t.n > 1 ? ' × ' + t.n : '') + '</b>' + ((t.pn && normName(t.pn) !== normName(t.name)) || t.br || t.qty ? '<small>' + esc([t.pn && normName(t.pn) !== normName(t.name) ? t.pn : t.br, t.qty].filter(Boolean).join(' · ')) + '</small>' : '') + '</span><button type="button" data-x="' + i + '" aria-label="Makni sa standardnog popisa: ' + esc(t.name) + '">×</button></li>').join('') + '</ul>';
+      tpl.items.map((t, i) => '<li><span><b>' + qn(t.n) + esc(t.name) + '</b>' + ((t.pn && normName(t.pn) !== normName(t.name)) || t.br || t.qty ? '<small>' + esc([t.pn && normName(t.pn) !== normName(t.name) ? t.pn : t.br, t.qty].filter(Boolean).join(' · ')) + '</small>' : '') + '</span><button type="button" data-x="' + i + '" aria-label="Makni sa standardnog popisa: ' + esc(t.name) + '">×</button></li>').join('') + '</ul>';
   }
   $('tpload').disabled = !tpl;
   $('tpdel').hidden = !tpl;
@@ -2222,7 +2224,7 @@ function drawBund() {
   const parts = [];
   if (own) {
     for (const b of waiting) parts.push('<section class="bc" data-b="' + esc(b.id) + '"><h4>' + esc(who(b.from)) + ' šalje ' + nStv(b.items.length) + '</h4>' +
-      b.items.map((t, i) => '<label class="ck"><input type="checkbox" data-i="' + i + '" checked><span>' + esc(t.name) + (t.n > 1 ? ' × ' + t.n : '') + ((t.br || t.qty || t.bought) ? '<br><small>' + esc([t.br, t.qty, t.bought ? 'već kupljeno' : ''].filter(Boolean).join(' · ')) + '</small>' : '') + '</span></label>').join('') +
+      b.items.map((t, i) => '<label class="ck"><input type="checkbox" data-i="' + i + '" checked><span>' + qn(t.n) + esc(t.name) + ((t.br || t.qty || t.bought) ? '<br><small>' + esc([t.br, t.qty, t.bought ? 'već kupljeno' : ''].filter(Boolean).join(' · ')) + '</small>' : '') + '</span></label>').join('') +
       '<div class="row2"><button class="pb" type="button" data-acc>Dodaj odabrano na popis</button><button class="gb" type="button" data-dec>Odbij</button></div></section>');
     for (const b of all) if ((b.status === 'accepted' || b.status === 'declined') && Date.now() - (b.at || 0) > 7 * 864e5) db.doc('bundles/' + b.id).delete().catch(() => {}); // old receipts go away
   }
