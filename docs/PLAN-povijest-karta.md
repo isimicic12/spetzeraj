@@ -6,7 +6,7 @@ Status: PLAN ONLY, nothing built. Reviewed by four council seats (backend engine
 
 - Items: `items/<id>` with name, n, sec, done, doneBy, ean, pn, pc, q, br. No timestamps.
 - Any member can tick and delete bought items (`canWrite()` only). Server `apply()` restricts only `bundles`; `COLLECTIONS = (items, bundles, meta)`; one doc ≤ 20 000 bytes; a rejected op rolls back the whole batch and the phone refetches.
-- A ticked item often leaves without being deleted: "Odznači sve", typing it again ("Vraćeno na popis"), "Stavi standardni popis". Recording on delete would miss most real purchases.
+- A ticked item often leaves without being deleted: "Odznači kupljeno", typing it again ("Vraćeno na popis"), "Stavi standardni popis". Recording on delete would miss most real purchases.
 - Backup exports only `items/*` + `meta/standard`; restore skips other paths. `sw.js` deletes every data file whose `?v=` is not today's price version.
 - Stores: cijene.dev `stores.csv` has address + city, no coordinates (2 344 stores, 8 chains). OSMF policies: bulk geocoding of a complete store list with Nominatim is forbidden; apps using tile.openstreetmap.org need permission and a custom User-Agent the WebView cannot set. Overpass (OSM POIs with brand/name) is designed for "all supermarkets of chain X" and returns coordinates.
 - Android manifest has no location permission; Capacitor answers the WebView's geolocation prompt once the permission is declared, so no plugin is needed.
@@ -18,7 +18,7 @@ Status: PLAN ONLY, nothing built. Reviewed by four council seats (backend engine
 
 ### How it works
 - Tick = purchase. `toggle()` to done writes `history/<ts36>` = `{at, by, iid, u, + the standard-list fields (name, n, q, br, ean, pn, pc, sec)}`. One small doc per tick: no 20 KB cap, no two-phone race, SSE already syncs it.
-- Untick of that row within 10 minutes deletes the entry (a mistake). Bulk resets ("Odznači sve", typing again, standard list) never touch history.
+- Untick of that row within 10 minutes deletes the entry (a mistake). Bulk resets ("Odznači kupljeno", typing again, standard list) never touch history.
 - "Gotovo s kupnjom" only deletes the ticked items; history is already there. Toast: "Kupnja spremljena: 12 artikala" + Poništi.
 - Server: add "history" to `COLLECTIONS`, writable by any member (same as items). Deploy server before the app.
 - Cap: newest 1 500 entries per list (about a year), pruned on write via `peek`. Quota errors in `remoteDb.save()` get a toast instead of silence.
@@ -64,7 +64,7 @@ Status: PLAN ONLY, nothing built. Reviewed by four council seats (backend engine
 
 ## 3. Fixes to what exists (adopted, small)
 
-- One finish action: "Gotovo s kupnjom (3)" full-width whenever ≥ 1 ticked (replaces "Obriši kupljeno"); "Odznači sve" stays as the secondary. NEEDS IVAN'S OK: yesterday the button showed only when all were bought.
+- One finish action: "Gotovo s kupnjom (3)" full-width whenever ≥ 1 ticked (replaces "Obriši kupljeno"); "Odznači kupljeno" stays as the secondary. NEEDS IVAN'S OK: yesterday the button showed only when all were bought.
 - Tools row → rows with a subline: "Standardni popis" / "Spremi ovaj popis i dodaj ga kad treba"; "Prijašnje kupnje".
 - "123" scan button gets a word: "Upiši kod". "Kopiraj što još treba" uses the share sheet (plugin already there), clipboard as fallback.
 - Footnote shrinks to one sentence + link "Kako se računa cijena" (opens the existing data dialog). One word for the price kind everywhere: "prosjek".

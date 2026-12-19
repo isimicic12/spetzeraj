@@ -151,10 +151,11 @@ body.sel .sb2{display:block}
 .tx{display:flex;flex-direction:column;gap:1px}
 .nm{display:flex;gap:8px;align-items:baseline;font-size:19px;font-weight:700}
 .nm>span{min-width:0;overflow-wrap:anywhere}
-.nm em,.qn{flex:none;display:inline-block;min-width:2ch;text-align:right;font-style:normal;color:var(--pen)}
+.nm em,.qn{flex:none;display:inline-block;min-width:24px;text-align:right;font-style:normal;color:var(--pen)}
 .qn{margin-right:8px}
 .sb{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
 .nt{font-size:14px;font-weight:700;color:var(--acc)}
+.sb,.nt{margin-left:32px} /* number column (24px) + gap: brand and note start under the name */
 .on .nm,.on .sb{color:var(--mut);text-decoration:line-through;text-decoration-thickness:2px}
 .on .nm em,.on .nt{color:var(--mut)}
 .pc{position:relative;flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:92px;min-height:52px;padding:4px 22px 4px 10px;border:2px solid var(--line);border-radius:12px;background:none}
@@ -182,7 +183,7 @@ body.sel .sb2{display:block}
 <div class="tools">
 <button class="gb" id="tplb" type="button">Standardni popis</button>
 <button class="gb" id="copyb" type="button">Kopiraj što još treba</button>
-<button class="gb" id="clrb" type="button" disabled>Odznači sve</button>
+<button class="gb" id="clrb" type="button" disabled>Odznači kupljeno</button>
 <button class="gb" id="delb" type="button" disabled>Obriši kupljeno</button>
 </div>
 <p class="fine">Cijena je prosjek cijena u odabranim lancima (za svaki lanac uzima se srednja cijena u njegovim trgovinama). Podaci su iz cjenika koje trgovci moraju objavljivati, preuzeti preko <a href="https://cijene.dev" target="_blank" rel="noopener">cijene.dev</a>. Iznos je procjena, a u trgovini cijena može biti drukčija. „≈” znači tipičnu cijenu za taj naziv, dok točan proizvod ne odabereš ili ne skeniraš. Da artikl promijeniš u točan proizvod (npr. mlijeko u Lagano jutro), dodirni njegovu cijenu ili zadrži prst na njemu.</p>
@@ -715,7 +716,7 @@ function put(li, v, pr) {
 function disarm() {
   clearTimeout(armT);
   clrb.classList.remove('arm');
-  clrb.textContent = 'Odznači sve';
+  clrb.textContent = 'Odznači kupljeno';
 }
 function draw() {
   let n = 0, on = 0, sum = 0, inb = 0, noP = 0, wait = 0;
