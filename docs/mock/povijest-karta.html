@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mock: Prijašnje kupnje + Trgovine u blizini</title>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf6ef,#1c1816);--ink:light-dark(#2c241e,#f1e8df);--pen:light-dark(#a94e2b,#e39a74);
+--line:light-dark(#e6d9cb,#3a322c);--soft:light-dark(#f3e9de,#2a2420);--mut:light-dark(#6f6058,#a89a8e);
+--acc:light-dark(#9a3b2a,#e8836a);--ok:light-dark(#4e7257,#8db596)}
+*{box-sizing:border-box}
+body{margin:0;background:light-dark(#e9e2d8,#0f0d0c);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+.wrap{display:flex;gap:18px;flex-wrap:wrap;padding:18px;justify-content:center}
+.phone{width:360px;height:740px;background:var(--bg);border-radius:28px;border:6px solid #2a2320;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.cap{width:360px;text-align:center;color:#6f6058;font-size:14px;margin:-6px 0 10px}
+.col{display:flex;flex-direction:column;align-items:center}
+header{display:flex;align-items:center;gap:8px;padding:14px 14px 8px}
+header h1{font-size:20px;margin:0;flex:1}
+.ic{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--soft);display:grid;place-items:center;font-size:18px}
+main{flex:1;overflow:auto;padding:0 14px 90px}
+.tile{display:block;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--soft);margin:10px 0}
+.tile b{font-size:18px}.tile small{display:block;color:var(--mut);margin-top:2px}
+.prow{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:16px;margin:10px 0;background:transparent}
+.prow .t{flex:1}.prow b{display:block}.prow small{color:var(--mut)}.prow .chev{color:var(--mut);font-size:20px}
+.pb{min-height:50px;padding:0 20px;border:0;border-radius:12px;background:var(--pen);color:var(--bg);font-weight:700;font-size:16px}
+.gb{min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font-size:16px}
+.danger{color:var(--acc)}
+.full{width:100%;display:block;margin:10px 0}
+.it{display:flex;align-items:center;gap:10px;padding:12px 10px;border-bottom:1px solid var(--line);min-height:52px}
+.it .n{flex:1}.it .p{color:var(--mut);white-space:nowrap}
+.it.done .n{text-decoration:line-through;color:var(--mut)}.it.done .p{color:var(--ok)}.it .ok2{color:var(--ok);font-size:20px}
+.sec{color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 2px;display:flex;justify-content:space-between}
+.day{border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden}
+.day .hd{display:flex;align-items:center;gap:10px;padding:16px 14px;min-height:56px;background:var(--soft)}
+.day .hd b{flex:1}.day .hd .sum{color:var(--mut)}
+.day .it{padding-left:14px;padding-right:10px}
+.mini{min-height:36px;padding:0 12px;border-radius:10px;font-size:14px}
+.ph{color:var(--mut);text-align:center;padding:30px 10px 10px}
+.hint{color:var(--mut);font-size:14px;margin:4px 0 10px}
+.total{padding:14px;border-radius:16px;background:var(--soft);border:1px solid var(--line);margin:10px 0}
+.total b{font-size:22px;display:block}.total small{color:var(--mut)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--soft);font-size:15px}
+.chip.off{opacity:.45;text-decoration:line-through}
+.badge{min-width:34px;height:34px;border-radius:10px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--pen);padding:0 6px}
+.store{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.store .t{flex:1;min-width:0}.store b{display:block}.store small{color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.store .d{color:var(--ink);font-weight:700;white-space:nowrap}
+input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;background:var(--bg);color:var(--ink)}
+.dock{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;padding:14px 16px 18px;background:linear-gradient(transparent,var(--bg) 35%)}
+.toast{position:absolute;left:12px;right:12px;bottom:84px;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;font-size:15px}
+.toast button{margin-left:auto;background:transparent;border:0;color:var(--pen);font-weight:700;font-size:15px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:20px 20px 0 0;padding:16px 14px 20px;box-shadow:0 -10px 30px rgba(0,0,0,.25)}
+.sheet h2{margin:0 0 4px;font-size:18px}.sheet .dk{color:var(--mut);margin:0 0 14px}
+.row2{display:flex;gap:10px;margin-top:10px}.row2>*{flex:1}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+.note{font-size:13px;color:var(--mut);margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 1. Home -->
+<div class="col"><div class="phone">
+<header><h1>Popis za kupovinu</h1><div class="ic">⚙</div></header>
+<main>
+<a class="tile"><b>Moj popis</b><small>Još 4 za kupiti · ≈ 9,40 €</small></a>
+<a class="tile"><b>Kućanstvo</b><small>Još 7 za kupiti · Mama šalje 2 stvari</small></a>
+<div class="prow"><div class="ic">👤</div><div class="t"><b>Moj profil</b><small>Ivan · glavni član</small></div><span class="chev">›</span></div>
+<div class="prow" style="border-color:var(--pen)"><div class="ic">📍</div><div class="t"><b>Trgovine u blizini</b><small>Najbliže trgovine i kako doći</small></div><span class="chev">›</span></div>
+</main>
+<div class="dock"><button class="pb">Skeniraj barkod</button></div>
+</div><p class="cap">1 · Početni ekran: nova stavka „Trgovine u blizini”, ostalo kao do sada</p></div>
+
+<!-- 2. List with finish button + history row -->
+<div class="col"><div class="phone">
+<header><div class="ic">‹</div><h1>Moj popis</h1></header>
+<main>
+<input placeholder="Dodaj, npr. jaja ili 2 kruh">
+<div class="hint">Uzeto 3 od 5 · ≈ 6,20 € u košarici</div>
+<div class="sec"><span>Mliječno</span><span>2 od 2 ✓</span></div>
+<div class="it done"><span class="n">Mlijeko</span><span class="p">1,29 €</span><span class="ok2">✓</span></div>
+<div class="it done"><span class="n">Jogurt</span><span class="p">0,89 €</span><span class="ok2">✓</span></div>
+<div class="sec"><span>Pekara</span><span>1 od 2</span></div>
+<div class="it done"><span class="n">2 kruh</span><span class="p">2,60 €</span><span class="ok2">✓</span></div>
+<div class="it"><span class="n">Kifle</span><span class="p">1,40 €</span></div>
+<div class="sec"><span>Ostalo</span><span>0 od 1</span></div>
+<div class="it"><span class="n">Vreće za smeće</span><span class="p">2,10 €</span></div>
+<button class="pb full">Gotovo s kupnjom (3)</button>
+<div class="prow"><div class="ic">🧾</div><div class="t"><b>Prijašnje kupnje</b><small>Zadnja: sub 19. 12. · 12 artikala</small></div><span class="chev">›</span></div>
+<div class="prow"><div class="ic">📋</div><div class="t"><b>Standardni popis</b><small>Spremi ovaj popis i dodaj ga kad treba</small></div><span class="chev">›</span></div>
+<div class="row2"><button class="gb">Odznači sve</button><button class="gb">Podijeli što još treba</button></div>
+</main>
+<div class="dock"><button class="pb">Skeniraj barkod</button><button class="gb">Upiši kod</button></div>
+</div><p class="cap">2 · Popis: jedan gumb za kraj kupnje (čim je nešto označeno), redovi umjesto 4 siva gumba</p></div>
+
+<!-- 3. Empty after finish -->
+<div class="col"><div class="phone">
+<header><div class="ic">‹</div><h1>Moj popis</h1></header>
+<main>
+<input placeholder="Dodaj, npr. jaja ili 2 kruh">
+<p class="ph">Popis je prazan.<br>Zadnja kupnja: sub 19. 12., 12 artikala.</p>
+<button class="pb full">Dodaj sve opet</button>
+<button class="gb full">Prijašnje kupnje</button>
+</main>
+<div class="toast">Kupnja spremljena: 3 artikla<button>Poništi</button></div>
+<div class="dock"><button class="pb">Skeniraj barkod</button><button class="gb">Upiši kod</button></div>
+</div><p class="cap">3 · Nakon „Gotovo s kupnjom”: nema slijepe ulice, poruka kaže kamo je kupnja otišla</p></div>
+
+<!-- 4. History -->
+<div class="col"><div class="phone">
+<header><div class="ic">‹</div><h1>Prijašnje kupnje</h1></header>
+<main>
+<div class="total"><b>U prosincu kupljeno za ≈ 212 €</b><small>po cjenicima (prosjek lanaca), ne što si platio · 2 bez cijene</small></div>
+<input placeholder="Traži, npr. kava">
+<div class="day">
+<div class="hd"><b>sub 19. 12.</b><span class="sum">12 artikala · ≈ 38,20 €</span><span class="chev">⌃</span></div>
+<div class="it"><span class="n">Mlijeko<br><small style="color:var(--mut)">tada 1,19 € · 17. 12. 1,29 €</small></span><span class="p">1,19 €</span><button class="gb mini">Dodaj</button></div>
+<div class="it"><span class="n">2 kruh</span><span class="p">2,60 €</span><button class="gb mini">Dodaj</button></div>
+<div class="it"><span class="n">Kava Franck 250 g<br><small style="color:var(--mut)">uzela Mama</small></span><span class="p">3,49 €</span><button class="gb mini">Dodaj</button></div>
+<div class="it"><span class="n" style="color:var(--mut)">… još 9</span></div>
+<div style="padding:10px 14px"><button class="pb full" style="margin:0">Dodaj sve opet</button></div>
+</div>
+<div class="day"><div class="hd"><b>sri 16. 12.</b><span class="sum">5 artikala · ≈ 11,80 €</span><span class="chev">⌄</span></div></div>
+<div class="day"><div class="hd"><b>sub 12. 12.</b><span class="sum">18 artikala · ≈ 61,05 €</span><span class="chev">⌄</span></div></div>
+<button class="gb danger full">Obriši povijest</button>
+</main>
+</div><p class="cap">4 · Prijašnje kupnje: po danima, cijeli naslov dana je gumb, „Dodaj” vidljiv na redu</p></div>
+
+<!-- 5. History row sheet -->
+<div class="col"><div class="phone">
+<header><div class="ic">‹</div><h1>Prijašnje kupnje</h1></header>
+<main>
+<div class="total"><b>U prosincu kupljeno za ≈ 212 €</b><small>po cjenicima (prosjek lanaca), ne što si platio</small></div>
+<div class="day"><div class="hd"><b>sub 19. 12.</b><span class="sum">12 artikala · ≈ 38,20 €</span></div>
+<div class="it"><span class="n">Kava Franck 250 g</span><span class="p">3,49 €</span><button class="gb mini">Dodaj</button></div></div>
+</main>
+<div class="dim"></div>
+<div class="sheet"><h2>Kava Franck 250 g</h2><p class="dk">Kupljeno sub 19. 12. · 3,49 € · uzela Mama</p>
+<button class="pb full">Dodaj na popis</button>
+<div class="row2"><button class="gb danger">Obriši iz povijesti</button><button class="gb">Zatvori</button></div></div>
+</div><p class="cap">5 · Dodir na red: mali list, brisanje traži drugi dodir i ima Poništi (bez dugog pritiska)</p></div>
+
+<!-- 6. Stores: ask -->
+<div class="col"><div class="phone">
+<header><div class="ic">‹</div><h1>Trgovine u blizini</h1></header>
+<main>
+<p style="margin:14px 0 6px">Da nađem trgovine blizu tebe, treba mi lokacija. Ostaje na mobitelu.</p>
+<button class="pb full">Koristi moju lokaciju</button>
+<p class="note" style="margin-top:14px">ili</p>
+<input placeholder="Upiši grad ili poštanski broj, npr. Bjelovar">
+<p class="hint">Bez lokacije dobiješ popis trgovina u tom mjestu, bez udaljenosti.</p>
+</main>
+</div><p class="cap">6 · Prvi put: jedna rečenica prije pitanja sustava, polje za grad odmah vidljivo</p></div>
+
+<!-- 7. Stores: list -->
+<div class="col"><div class="phone">
+<header><div class="ic">‹</div><h1>Trgovine u blizini</h1></header>
+<main>
+<div class="chips"><span class="chip">Konzum</span><span class="chip">Lidl</span><span class="chip">Plodine</span><span class="chip">Spar</span><span class="chip">Kaufland</span><span class="chip off">Tommy</span><span class="chip">Studenac</span><span class="chip">Eurospin</span></div>
+<div class="store"><span class="badge">Lidl</span><div class="t"><b>Lidl</b><small>Ulica Dr. Franje Tuđmana 30</small></div><span class="d">0,6 km</span><button class="gb mini">Vodi me</button></div>
+<div class="store"><span class="badge">Konzum</span><div class="t"><b>Konzum</b><small>Medveščak 111</small></div><span class="d">1,2 km</span><button class="gb mini">Vodi me</button></div>
+<div class="store"><span class="badge">Spar</span><div class="t"><b>Interspar</b><small>Optujska 171</small></div><span class="d">2,4 km</span><button class="gb mini">Vodi me</button></div>
+<div class="store"><span class="badge">Studenac</span><div class="t"><b>Studenac</b><small>Kolodvorska ulica 19 · ≈ lokacija približna</small></div><span class="d" style="color:var(--mut)">—</span><button class="gb mini">Vodi me</button></div>
+<div class="store"><span class="badge">Plodine</span><div class="t"><b>Plodine</b><small>Marinići 182A</small></div><span class="d">4,1 km</span><button class="gb mini">Vodi me</button></div>
+<button class="gb full">Prikaži više (do 25 km)</button>
+<p class="hint">Radno vrijeme vidiš u Kartama. Udaljenosti su zračne.</p>
+</main>
+</div><p class="cap">7 · Popis trgovina: čipovi za lance, udaljenost, „Vodi me” otvara navigaciju; karta s pinovima tek ako zatreba</p></div>
+
+</div>
+</body>
+</html>

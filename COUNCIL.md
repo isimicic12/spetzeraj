@@ -65,3 +65,44 @@ forward). Done with `getUserMedia` plus the existing decoders, no plugin; the ph
 - **Google Fonts: dropped** (18. 12. 2026.). Ivan found the web fonts ugly (slashed zeros, handwritten title, huge fallback title offline); the app now uses the phone's own font. Nothing loads from Google any more.
 - Server cache headers once hosted: `no-cache` for index.html, sw.js, manifest and data/meta.json; `immutable` for versioned data files.
 - Later: scan polish (R9: tail-load cap), daily price refresh job, price history.
+
+---
+
+# Council, round 3 — 19. 12. 2026.: purchase history, nearby stores, review of the app
+
+Brief: Ivan asked for a plan (no code) for purchase history and a map of nearby stores, judged through the eyes of a backend engineer, a UI/UX designer, an average / smart / hurried user and a skeptic, plus a review of the app as it is. Plan: docs/PLAN-povijest-karta.md. Mock-up: docs/mock/povijest-karta.html.
+
+| Seat | Lens |
+|---|---|
+| Backend / software engineer | data model, sync batches, server rules, storage limits, geocoding sources |
+| UI/UX designer (house rules) | entry points, hierarchy, copy, touch targets, states |
+| User panel | average parent, price-savvy user, hurried user with glasses off |
+| Skeptic | scope, OSMF policies, what to cut, real-world failure |
+
+## 1. Consensus (adopted as is)
+- History and store data live behind the existing storage seam (`history/*` docs, static `stores.json`): no new endpoints.
+- Record purchases when an item is ticked, not when it is deleted; three common flows untick without deleting (verified: "Odznači sve", typing again, standard list).
+- Any member may write history, the same as items; a manager-only rule would reject a member's whole batch and un-do their deletes on their phone (verified in `apply()` and `flushQ()`).
+- Backup/restore and the service worker need explicit history/stores handling (verified: backup exports items + standard list only; `sw.js` sweeps other `?v=`).
+- Entry points off the tools row: history as a row under the list and in the empty-list state; stores as a row on the home screen. Home tiles stay as Ivan approved.
+- Totals are labelled as catalogue averages, with "N bez cijene"; one word for the price kind ("prosjek").
+- "Vodi me" is navigation, not a pin. Pre-permission sentence; city/zip field always visible.
+- Cut: Leaflet + OSM tiles (policy forbids app use without permission; WebView cannot set the User-Agent), Nominatim bulk geocoding (policy), separate "cheapest chain" screen (Super ušteda k=1 already is that; add distance there), `@capacitor/geolocation` (manifest permissions + `navigator.geolocation` suffice, verify on phone).
+
+## 2. Rulings on conflicts
+| # | Conflict | Ruling | Why |
+|---|---|---|---|
+| 1 | History granularity: per-day doc (plan), per clearing event (backend), per tick (skeptic) | One doc per tick | No 20 KB cap, no two-phone read-modify-write race, undo = delete one doc; grouped by day in the UI |
+| 2 | Untick removes the entry (symmetry) vs "Odznači sve" must keep it | Single-row untick within 10 min removes; bulk resets never touch history | Mistakes are quick and single; a reset after shopping is not a refund |
+| 3 | History entry on home (users) vs in list view (UX) | List view row + empty-list state | History is per list; home stays the approved three things |
+| 4 | Chain filter follows price settings (plan) vs own chips (users) | Own chips, all 8 on by default | A chain unticked for prices months ago must not vanish from the map |
+| 5 | Merge "Obriši kupljeno" into "Gotovo s kupnjom (n)" at ≥1 ticked (UX, users) vs keep all-bought rule Ivan approved | Recommended, open item for Ivan | Changes behaviour he chose yesterday |
+| 6 | Geocode misses: hide (plan) vs zip centroid "≈" (backend) vs no Nominatim at all (skeptic) | Overpass only; unmatched stores listed by city without distance, flagged "približna" | Policy-clean, honest, no wrong "Vodi me" |
+| 7 | Then-vs-now price | Exact products only, "now" carries its date | Averages compared to averages read as a receipt; APK prices are install-day prices |
+| 8 | Cap: 400 days (plan) vs 90–120 days vs ~150 events | Newest 1 500 tick docs per list | ≈ a year for a family; localStorage rewrites stay small |
+
+## 3. Open items for Ivan
+- OK to show "Gotovo s kupnjom (n)" whenever at least one item is ticked, replacing "Obriši kupljeno"?
+- Pins on an in-app map: not in v1. Decide after a week with the list + "Vodi me"; if yes, a tile provider other than openstreetmap.org (free tiers exist, usually need a key).
+- Daily price refresh (goal 4) before any "today's price" wording in history.
+- Server token redaction and "any member may delete items" documented: small, will do in the cleanup pass.
