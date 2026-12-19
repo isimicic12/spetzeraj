@@ -84,9 +84,10 @@ seeds that key and reads it back through `window.__items` / `window.__cols`.
 2. Done: manifest + service worker. Active only on HTTPS or localhost, so it needs goal 5 to matter.
 3. Done: live camera scanning (getUserMedia + BarcodeDetector, ZXing fallback), continuous; photo kept as
    fallback and used automatically on plain http.
-4. Daily price refresh on the server: run `tools/build_prices.py` on a schedule (cron or a systemd timer on
-   Linux, Task Scheduler on Windows). cijene.dev publishes each day's archive in the afternoon or evening,
-   so schedule it for late evening.
+4. Done on the PC (19. 12. 2026.): the Task Scheduler job "Popis za kupovinu - cijene" runs
+   `tools/refresh_prices.cmd` daily at 22:30 (log: logs/cijene.log). The server serves `/data/` gzipped with
+   CORS, and the Android app loads prices from the household server, its built-in copy as fallback. On the
+   Pi: the same script from cron, late evening (cijene.dev publishes the day's archive in the afternoon).
 5. Hosting: domain + HTTPS (for example Caddy, which gets certificates automatically).
 Later, optional: prices of one chosen store (needs a free cijene.dev v1 API key), price history.
 

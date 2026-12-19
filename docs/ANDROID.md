@@ -79,8 +79,9 @@ Android 11 and older come from `python tools/make_icons.py android`. On a WebVie
 
 ## Known limits (see COUNCIL.md for the rest)
 
-- Prices are frozen at build time. A later step can make the app fetch newer price files from a server
-  when it has internet, falling back to the built-in ones.
+- Price files: the app first asks the household server it knows (`kupovina.kuc.url`, set when a household is
+  made or joined) for `/data/*`, which the server refreshes every night; the files built into the APK are the
+  fallback, so a phone without a household, or offline, uses the prices from build time.
 - The Android back button (`@capacitor/app`, `goBack()` in index.html) closes the topmost dialog or the
   camera first, then returns from a list to the home screen, and leaves the app only from the home screen.
 - The list is in the WebView's localStorage. Android keeps it across updates; clearing the app's data or
