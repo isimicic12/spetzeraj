@@ -3,7 +3,7 @@ notifications it sends through ntfy (caught here by a stand-in, nothing leaves t
 
     python tests/test_server.py
 """
-import asyncio, json, os, sys, tempfile, threading, time, urllib.error, urllib.request
+import asyncio, gzip, json, os, sys, tempfile, threading, time, urllib.error, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "server"))
@@ -125,6 +125,24 @@ async def main(_url=None):  # async only so run_all can treat every suite alike
     r.close()
 
     ok(req("DELETE", H, tok=A["token"])[0] == 200 and req("GET", H, tok=B["token"])[0] == 401, "owner deletes the household; members are out")
+
+    # price files for the Android app: another origin, gzip, cached for a year when the address names the day
+    def raw(p, enc=None):
+        r = urllib.request.Request(U + p)
+        if enc:
+            r.add_header("Accept-Encoding", enc)
+        try:
+            with urllib.request.urlopen(r) as resp:
+                return resp.status, dict(resp.headers), resp.read()
+        except urllib.error.HTTPError as e:
+            return e.code, dict(e.headers), b""
+    st, h, b = raw("/data/meta.json")
+    ok(st == 200 and h.get("Access-Control-Allow-Origin") == "*" and h.get("Cache-Control") == "no-cache" and json.loads(b)["chains"], "price files: meta.json has CORS and is never cached")
+    plain = (Path(kucanstvo.__file__).resolve().parent.parent / "app" / "data" / "brands.json").read_bytes()
+    st, h, b = raw("/data/brands.json?v=2026-12-17", "gzip, deflate")
+    ok(st == 200 and h.get("Content-Encoding") == "gzip" and gzip.decompress(b) == plain and len(b) < len(plain) // 2 and "immutable" in h.get("Cache-Control", ""), "...a day's file comes gzipped and cached for a year", str({k: h.get(k) for k in ("Content-Encoding", "Cache-Control", "Content-Type")}))
+    ok(raw("/data/brands.json")[2] == plain, "...plain when the phone does not take gzip")
+    ok(raw("/data/nema.csv")[0] == 404, "...a missing file is 404")
     httpd.shutdown()
     return fails
 

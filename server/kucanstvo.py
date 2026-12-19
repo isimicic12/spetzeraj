@@ -13,7 +13,7 @@ hears about the deletion. Members are phones: joining with the household code gi
 no accounts, no passwords. docs/HOUSEHOLD.md explains the flows; the API is listed at the bottom.
 """
 import re
-import argparse, base64, functools, hashlib, http.server, io, json, os, secrets, sqlite3, sys, threading, time, urllib.parse, urllib.request
+import argparse, base64, functools, gzip, hashlib, http.server, io, json, os, secrets, sqlite3, sys, threading, time, urllib.parse, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -27,6 +27,7 @@ def redact(s):
     """Hide the member token the event stream carries in its URL, so it never lands in a log."""
     return TOKEN_Q.sub(r"\1…", s)
 MAX_BODY = 200_000  # bytes per request; a bundle of 50 items is about 5 KB
+GZ = {}  # gzipped price files: (path, mtime, size) -> bytes
 NO_CACHE = ("/", "/index.html", "/sw.js", "/manifest.webmanifest", "/data/meta.json")
 NTFY = "https://ntfy.sh"  # push notifications go through ntfy (open source); --ntfy points at a self-hosted one later
 TOPIC_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -349,7 +350,36 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return self.api("GET")
         if p.startswith("/j/"):  # invite link: the app opens and reads the code from the address
             self.path = "/index.html"
+        if p.startswith("/data/"):
+            return self.data(p)
         return super().do_GET()
+
+    def data(self, p):
+        """Price files, also for the Android app (other origin): CORS, gzip, and when the address names the
+        day (?v=) cached for a year, since that day's file never changes."""
+        path = self.translate_path(p)
+        try:
+            with open(path, "rb") as f:
+                body = f.read()
+        except OSError:
+            return self.send_error(404)
+        gz = "gzip" in self.headers.get("Accept-Encoding", "") and len(body) > 1024
+        if gz:
+            key = (path, os.path.getmtime(path), len(body))
+            if key not in GZ:
+                GZ.clear()  # one day's files at a time
+                GZ[key] = gzip.compress(body, 6)
+            body = GZ[key]
+        self.send_response(200)
+        self.cors()
+        self.send_header("Content-Type", self.guess_type(path))
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Vary", "Accept-Encoding")
+        if gz:
+            self.send_header("Content-Encoding", "gzip")
+        self.send_header("Cache-Control", "public, max-age=31536000, immutable" if "v=" in urllib.parse.urlsplit(self.path).query else "no-cache")
+        super(http.server.SimpleHTTPRequestHandler, self).end_headers()
+        self.wfile.write(body)
 
     def do_OPTIONS(self):
         self.send_response(204)

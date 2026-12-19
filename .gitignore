@@ -20,3 +20,5 @@ node_modules/
 server/kucanstvo.sqlite*
 # raw Overpass answers kept by tools/build_stores.py (delete to refresh)
 tools/overpass_cache/
+# nightly price refresh output (tools/refresh_prices.cmd)
+logs/

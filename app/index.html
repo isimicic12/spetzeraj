@@ -592,10 +592,20 @@ function applySel() {
   tcache.clear();
 }
 
+// Where the price files are: the web app's own folder; the Android app first asks the household server
+// (its copy is refreshed every night), the files built into the APK are the fallback.
+function dataUrls(name) {
+  const v = D.date && name !== 'meta.json' ? '?v=' + encodeURIComponent(D.date) : '';
+  const out = ['data/' + name + v];
+  if (window.Capacitor) {
+    let b = ''; try { b = JSON.parse(localStorage.getItem('kupovina.kuc.url') || '""'); } catch (e) {}
+    if (b) out.unshift(String(b).replace(/\/+$/, '') + '/data/' + name + v);
+  }
+  return out;
+}
 async function getText(name, total) {
-  const urls = [D.date ? 'data/' + name + '?v=' + encodeURIComponent(D.date) : 'data/' + name];
   let r = null;
-  for (const u of urls) {
+  for (const u of dataUrls(name)) {
     try { r = await fetch(u); if (r.ok) break; } catch (e) { r = null; }
   }
   if (!r || !r.ok) throw new Error('fetch ' + name);
@@ -632,8 +642,10 @@ async function ingest(text) {
 async function loadData() {
   D.st = 'loading'; D.tailFail = false; dataNote();
   let meta = null;
-  try { const r = await fetch('data/meta.json', { cache: 'no-store' }); if (r.ok) meta = await r.json(); } catch (e) { meta = null; }
+  const mu = dataUrls('meta.json'); // server (Android) or own folder; then the last day seen; then the APK's built-in copy
+  try { const r = await fetch(mu[0], { cache: 'no-store' }); if (r.ok) meta = await r.json(); } catch (e) { meta = null; }
   if (!meta) { try { meta = JSON.parse(localStorage.getItem('kupovina.meta') || 'null'); } catch (e) { meta = null; } }
+  if (!meta && mu[1]) { try { const r = await fetch(mu[1], { cache: 'no-store' }); if (r.ok) meta = await r.json(); } catch (e) { meta = null; } }
   if (!meta || !Array.isArray(meta.chains) || !meta.chains.length) { D.st = 'fail'; dataNote(); draw(); tailDone(); return; }
   try { localStorage.setItem('kupovina.meta', JSON.stringify(meta)); } catch (e) {}
   D.date = String(meta.date || '');

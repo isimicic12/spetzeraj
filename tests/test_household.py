@@ -190,6 +190,25 @@ async def main(_url_of_plain_server=None):
         ok(not errA and not errB, "no script errors", str((errA + errB)[:3]))
         await ctxA.close()
         await ctxB.close()
+
+        # the Android app (window.Capacitor set) takes the price files from the household server it knows,
+        # and from its own built-in copy when that server does not answer
+        plain = (_url_of_plain_server or base).split("/index.html")[0]  # origin only
+        for srv, want, name in ((base, base, "Android: price files come from the household server"),
+                                ("http://127.0.0.1:1", plain, "Android: dead server address → built-in price files")):
+            ctx = await b.new_context(viewport={"width": 360, "height": 780}, service_workers="block")
+            page = await ctx.new_page()
+            await page.add_init_script(storage_mock(seed_items()))
+            await page.add_init_script("window.Capacitor = {}; localStorage.setItem('kupovina.kuc.url', JSON.stringify(%r));" % srv)
+            urls = []
+            page.on("request", lambda r: urls.append(r.url) if "/data/" in r.url else None)
+            errs = []
+            page.on("pageerror", lambda e: errs.append(str(e)))
+            await page.goto(plain + "/index.html")
+            await page.wait_for_function(PRICES, timeout=60000)
+            got = [u for u in urls if "base.csv" in u]
+            ok(got and got[-1].startswith(want + "/data/base.csv?v=") and not errs, name, str(urls[:6]) + str(errs[:1]))
+            await ctx.close()
         await b.close()
     return fails
 
