@@ -119,13 +119,13 @@ async def main(_url_of_plain_server=None):
         kid = await B.evaluate("[...document.querySelectorAll('#list .it')].find(li => li.textContent.includes('Kruh')).dataset.id")
         await ctxB.set_offline(True)
         await B.click(f"li[data-id='{kid}'] .tk")
-        await B.wait_for_function("document.querySelector('#msg').textContent.includes('čeka slanje')", timeout=10000)
+        await B.wait_for_function("document.querySelector('#msg').textContent.includes('slanje')", timeout=10000)
         ok(await B.evaluate(f"document.querySelector(\"li[data-id='{kid}']\").classList.contains('on')"), "offline tick shows at once with a 'waiting to send' note")
         await B.wait_for_timeout(1500)
         ok(not await A.evaluate(f"document.querySelector(\"li[data-id='{kid}']\").classList.contains('on')"), "...and has not reached Ivan while offline")
         await ctxB.set_offline(False)
         await A.wait_for_function(f"document.querySelector(\"li[data-id='{kid}']\").classList.contains('on')", timeout=30000)
-        await B.wait_for_function("!document.querySelector('#msg').textContent.includes('čeka slanje')", timeout=30000)
+        await B.wait_for_function("!document.querySelector('#msg').textContent.includes('slanje')", timeout=30000)
         ok(True, "back online: the tick reaches Ivan and the note clears")
 
         # private list stays private; reload keeps the household

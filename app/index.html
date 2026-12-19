@@ -15,7 +15,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg)}
 body{color:var(--ink);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
-main{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 170px max(16px,env(safe-area-inset-left,0px))}
+main{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(130px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+body.nodock main{padding-bottom:40px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--pen);outline-offset:2px}
@@ -69,6 +70,7 @@ h1{flex:1;margin:0;font-size:clamp(22px,6.5vw,30px);font-weight:800;line-height:
 <button type="button" class="tile" id="tilek"><em class="tb" id="tkn" hidden></em><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><b>Kućanstvo</b><span class="tv" id="tkv">…</span><small id="tks">…</small></button>
 </div>
 <button type="button" class="prow" id="tilep"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><span class="ptx"><b>Moj profil</b><small id="tps">…</small></span><span class="chev" aria-hidden="true">›</span></button>
+<button type="button" class="prow" id="tilet"><span class="tic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span class="ptx"><b>Trgovine u blizini</b><small>Najbliže trgovine i kako doći</small></span><span class="chev" aria-hidden="true">›</span></button>
 <p class="fine">Dodirni popis da ga otvoriš. Gumb za skeniranje otvara popis koji si zadnji koristio.</p>
 </section>
 <div id="lview" hidden>
@@ -153,6 +155,7 @@ body.sel .sb2{display:block}
 .nm>span{min-width:0;overflow-wrap:anywhere}
 .nm em,.qn{flex:none;display:inline-block;min-width:24px;text-align:right;font-style:normal;color:var(--pen)}
 .qn{margin-right:8px}
+.nm .qn{margin-right:0}
 .sb{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
 .nt{font-size:14px;font-weight:700;color:var(--acc)}
 .sb,.nt{margin-left:32px} /* number column (24px) + gap: brand and note start under the name */
@@ -173,27 +176,64 @@ body.sel .sb2{display:block}
 .fl{animation:fl 1.4s ease}
 @keyframes fl{0%,35%{background:var(--soft)}100%{background:transparent}}
 .ph{margin:0;padding:28px 4px;color:var(--mut)}
-.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#histb{margin-top:24px}
+.day{margin-top:12px;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.day summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px;padding:8px 14px;font-weight:700;cursor:pointer;list-style:none}
+.day summary::-webkit-details-marker{display:none}
+.day summary small{font-weight:400;color:var(--mut);white-space:nowrap}
+.day ul{list-style:none;margin:0;padding:0 10px}
+.hr{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}
+.hr .tk{min-height:56px}
+.hr .pr{flex:none;font-weight:700;color:var(--ok);font-variant-numeric:tabular-nums}
+.hr .ad{flex:none;min-height:42px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:none;color:var(--pen);font-weight:700}
+.day .row2{margin:6px 10px 10px}
+.stl{list-style:none;margin:12px 0 0;padding:0}
+.stl li{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 0;border-bottom:1px solid var(--line)}
+.stl .a{flex:1;display:flex;flex-direction:column}
+.stl .a small{font-size:14px;color:var(--mut)}
+.stl .km{flex:none;font-weight:700;font-variant-numeric:tabular-nums}
+.stl .go{flex:none;display:grid;place-items:center;min-height:44px;padding:0 12px;border-radius:10px;background:var(--pen);color:var(--bg);font-weight:700;text-decoration:none}
+.chip.on{border-color:var(--pen);background:var(--soft)}
+#schips{margin-top:4px}
+#hsum .dk{margin-top:4px}
+body.nodock .dock{display:none}
 .gb.arm{border-color:var(--acc);color:var(--acc)}
 .gb:disabled{opacity:.45;cursor:default}
 </style>
 <div id="bund" hidden></div>
-<div id="list"><p class="ph" id="ph">Učitavam popis…</p><button class="pb tq" id="tpquick" type="button" hidden></button></div>
+<div id="list"><p class="ph" id="ph">Učitavam popis…</p><button class="pb tq" id="tpquick" type="button" hidden></button><button class="pb tq" id="hquick" type="button" hidden>Dodaj sve opet</button></div>
 <button class="pb" id="doneb" type="button" hidden>Gotovo s kupnjom</button>
+<button type="button" class="prow" id="histb"><span class="ptx"><b>Prijašnje kupnje</b><small id="hists">Još ništa kupljeno</small></span><span class="chev" aria-hidden="true">›</span></button>
+<button type="button" class="prow" id="tplb"><span class="ptx"><b id="tplt">Standardni popis</b><small>Spremi ovaj popis i dodaj ga kad treba</small></span><span class="chev" aria-hidden="true">›</span></button>
 <div class="tools">
-<button class="gb" id="tplb" type="button">Standardni popis</button>
-<button class="gb" id="copyb" type="button">Kopiraj što još treba</button>
+<button class="gb" id="copyb" type="button">Podijeli što još treba</button>
 <button class="gb" id="clrb" type="button" disabled>Odznači kupljeno</button>
-<button class="gb" id="delb" type="button" disabled>Obriši kupljeno</button>
 </div>
-<p class="fine">Cijena je prosjek cijena u odabranim lancima (za svaki lanac uzima se srednja cijena u njegovim trgovinama). Podaci su iz cjenika koje trgovci moraju objavljivati, preuzeti preko <a href="https://cijene.dev" target="_blank" rel="noopener">cijene.dev</a>. Iznos je procjena, a u trgovini cijena može biti drukčija. „≈” znači tipičnu cijenu za taj naziv, dok točan proizvod ne odabereš ili ne skeniraš. Da artikl promijeniš u točan proizvod (npr. mlijeko u Lagano jutro), dodirni njegovu cijenu ili zadrži prst na njemu.</p>
+<p class="fine">Cijene su prosjek odabranih lanaca iz cjenika koje trgovci objavljuju (<a href="https://cijene.dev" target="_blank" rel="noopener">cijene.dev</a>); u trgovini mogu biti drukčije. <button class="lnk" id="howb" type="button">Kako se računa cijena</button></p>
+</div>
+<div id="hview" hidden>
+<section class="tot" id="hsum" aria-label="Ovaj mjesec"></section>
+<label class="fld" id="hqf" hidden><span class="sr">Traži u prijašnjim kupnjama</span><input id="hq" type="search" maxlength="60" placeholder="Traži, npr. kava" autocomplete="off" enterkeyhint="search"></label>
+<div id="hbody"></div>
+<div class="row2"><button class="gb danger" id="hclr" type="button" hidden>Obriši povijest</button></div>
+<p class="fine">Cijene su po cjenicima na dan kupnje (prosjek odabranih lanaca), ne ono što si stvarno platio.</p>
+</div>
+<div id="sview" hidden>
+<div class="pbox" id="sask"><p id="sasktx">Da nađem trgovine blizu tebe, treba mi lokacija. Ostaje na mobitelu.</p><div class="row2"><button class="pb" id="sloc" type="button">Koristi moju lokaciju</button></div></div>
+<form id="sf" autocomplete="off"><label class="fld"><span>Ili upiši grad ili poštanski broj</span><input id="sq" type="search" maxlength="40" placeholder="npr. Split ili 21000" enterkeyhint="search"></label></form>
+<div class="chips" id="schips"></div>
+<p class="dk" id="snote"></p>
+<ul class="stl" id="sbody"></ul>
+<div class="row2"><button class="gb" id="smore" type="button" hidden>Prikaži više</button></div>
+<p class="fine">Radno vrijeme i put vidiš u aplikaciji Karte. Cijene u aplikaciji su prosjek lanca, ne pojedine trgovine.</p>
 </div>
 </main>
 
 <style>
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;gap:10px;padding:14px max(16px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(transparent,var(--bg) 35%)}
 .scan{flex:1;max-width:470px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;border:0;border-radius:16px;background:var(--pen);color:var(--bg);font-size:18px;font-weight:700;box-shadow:0 6px 18px #0003}
-.typ2{flex:none;min-width:66px;min-height:58px;border:2px solid var(--line);border-radius:16px;background:var(--bg);color:var(--pen);font-weight:700}
+.typ2{flex:none;min-height:58px;padding:0 14px;border:2px solid var(--line);border-radius:16px;background:var(--bg);color:var(--pen);font-weight:700}
 .scan:disabled{opacity:.6}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);padding:8px 8px 8px 16px;border-radius:14px;background:var(--ink);color:var(--bg);box-shadow:0 8px 28px #0004;transform:translateX(-50%)}
 #toast span{padding:6px 0}
@@ -263,7 +303,7 @@ dialog h3{margin:0 0 8px;font-size:21px;overflow-wrap:anywhere}
 </style>
 <div class="dock">
 <button class="scan" id="scanb" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13.5 8v8M17 8v8"/></svg><span id="scant">Skeniraj barkod</span></button>
-<button class="typ2" id="typeb" type="button" aria-label="Upiši broj barkoda">123</button>
+<button class="typ2" id="typeb" type="button">Upiši kod</button>
 </div>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
 <input type="file" id="gal" accept="image/*" multiple hidden>
@@ -281,11 +321,13 @@ dialog h3{margin:0 0 8px;font-size:21px;overflow-wrap:anywhere}
 </dialog>
 
 <dialog id="setd" aria-labelledby="seth">
-<h3 id="seth">Koji lanci ulaze u prosjek</h3>
+<h3 id="seth">Postavke</h3>
+<h4 class="svh">Lanci za prosjek cijena</h4>
 <div id="setl"></div>
 <p class="err" id="sete" hidden>Odaberi barem jedan lanac.</p>
 <p class="fine" id="setinfo"></p>
-<p class="fine">Popis je spremljen samo na ovom mobitelu. Spremi kopiju s vremena na vrijeme; vraćanje samo dodaje što nedostaje.</p>
+<h4 class="svh">Kopija popisa</h4>
+<p class="fine" style="margin-top:0">Popis i prijašnje kupnje spremljeni su samo na ovom mobitelu. Spremi kopiju s vremena na vrijeme; vraćanje samo dodaje što nedostaje.</p>
 <div class="row2"><button class="gb" type="button" id="bkup">Spremi kopiju popisa</button><button class="gb" type="button" id="bkres">Vrati popis iz kopije</button></div>
 <input type="file" id="bkfile" accept=".json,application/json" hidden>
 <div class="row2"><button class="gb" type="button" id="setall">Odaberi sve</button><button class="pb" type="button" id="setok">Gotovo</button></div>
@@ -365,6 +407,12 @@ dialog h3{margin:0 0 8px;font-size:21px;overflow-wrap:anywhere}
 <div class="row2"><button class="gb danger" type="button" id="hhleave">Napusti kućanstvo</button><button class="pb" type="button" id="hhx">Zatvori</button></div>
 </div>
 <div class="row2" id="hhxrow"><button class="gb" type="button" id="hhx2">Zatvori</button></div>
+</dialog>
+
+<dialog id="hrd" aria-labelledby="hrh">
+<p class="dk" id="hrp"></p>
+<h3 id="hrh"></h3>
+<div class="col"><button class="pb" type="button" id="hradd">Dodaj na popis</button><button class="gb danger" type="button" id="hrdel">Obriši iz povijesti</button><button class="gb" type="button" id="hrx">Zatvori</button></div>
 </dialog>
 
 <dialog id="cpd" aria-labelledby="cph">
@@ -633,7 +681,7 @@ let selOn = false;
 let db = null, items = new Map(), got = false, fresh = false, dead = '', subs = 0, tT = 0, tFn = null, armT = 0, cur = null;
 // kućanstvo (shared list): kuc = this phone's membership, hh = the household as the server last told it, mode = which list is shown
 const dbs = { moj: null };
-let kuc = null, hh = null, mode = 'moj', remote = null, unsubs = [], bundles = new Map();
+let kuc = null, hh = null, mode = 'moj', remote = null, unsubs = [], bundles = new Map(), hist = new Map();
 
 function clean(id, d) {
   d = d || {};
@@ -753,12 +801,14 @@ function draw() {
   $('fill').style.width = n ? on / n * 100 + '%' : '0';
   document.body.classList.toggle('all', all);
   ph.hidden = n > 0;
-  ph.textContent = dead && !n ? 'Popis se trenutno ne može prikazati.' : !got ? 'Učitavam popis…' : 'Popis je prazan. Upiši artikl gore ili skeniraj proizvod.';
+  const last = histDays()[0];
+  ph.textContent = dead && !n ? 'Popis se trenutno ne može prikazati.' : !got ? 'Učitavam popis…' : last ? 'Popis je prazan. Zadnja kupnja: ' + dayLabel(last.day) + ', ' + nArt(last.items.length) + '.' : 'Popis je prazan. Upiši artikl gore ili skeniraj proizvod.';
+  $('hquick').hidden = !(got && !n && last && db && !dead);
   clrb.disabled = !db || !!dead || on === 0;
   if (!on) disarm();
-  $('delb').disabled = !db || !!dead || on === 0;
-  $('doneb').hidden = !(all && db && !dead);
-  if (!on && $('delb').classList.contains('arm')) { $('delb').classList.remove('arm'); $('delb').textContent = 'Obriši kupljeno'; }
+  const doneb = $('doneb');
+  doneb.hidden = !(on && db && !dead);
+  if (!doneb.classList.contains('arm')) setText(doneb, 'Gotovo s kupnjom (' + on + ')');
   const tq = $('tpquick'), nT = typeof tpl !== 'undefined' && tpl ? tpl.items.length : 0;
   tq.hidden = !(got && !n && nT);
   if (!tq.hidden) setText(tq, 'Stavi standardni popis (' + nT + ')');
@@ -843,6 +893,47 @@ function toggle(id) {
   try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
   const on = !isOn(it);
   patch(id, mode === 'kuc' && kuc ? { done: on, doneBy: on ? kuc.uid : '' } : { done: on });
+  if (on) record(view(it)); else unrecord(id);
+}
+/* ---------- prijašnje kupnje (purchase history): a tick is a purchase, one small document per tick ---------- */
+const HIST_MAX = 1500, HIST_UNDO = 600000; // about a year of shopping; unticking the same row within 10 minutes was a mistake
+function cleanHist(id, d) {
+  d = d || {};
+  return Object.assign(tplEntry(clean(id, d)), { id, at: typeof d.at === 'number' ? d.at : 0, by: str(d.by, 40), iid: str(d.iid, 40), u: typeof d.u === 'number' && d.u > 0 ? Math.round(d.u) : null, pd: str(d.pd, 10), raw: d });
+}
+async function record(v) {
+  const body = Object.assign(tplEntry(v), { at: Date.now(), by: mode === 'kuc' && kuc ? kuc.uid : '', iid: v.id, u: priceOf(v).u, pd: D.date || '' });
+  try {
+    for (const h of [...hist.values()].sort((a, b) => b.at - a.at).slice(HIST_MAX - 1)) await db.doc('history/' + h.id).delete();
+    await db.collection('history').doc().set(body);
+  } catch (e) { if (e && e.code === 'quota_exceeded') toast('Nema mjesta za povijest kupnji. Obriši je u „Prijašnje kupnje”.'); }
+}
+async function unrecord(iid) {
+  for (const h of [...hist.values()]) if (h.iid === iid && Date.now() - h.at < HIST_UNDO) { try { await db.doc('history/' + h.id).delete(); } catch (e) {} }
+}
+const WD = ['ned', 'pon', 'uto', 'sri', 'čet', 'pet', 'sub'];
+const MONTHS = ['siječnju', 'veljači', 'ožujku', 'travnju', 'svibnju', 'lipnju', 'srpnju', 'kolovozu', 'rujnu', 'listopadu', 'studenom', 'prosincu'];
+const dayOf = at => { const t = new Date(at); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+function dayLabel(day) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day); const t = new Date(+m[1], +m[2] - 1, +m[3]); return WD[t.getDay()] + ' ' + +m[3] + '. ' + +m[2] + '.' + (t.getFullYear() !== new Date().getFullYear() ? ' ' + m[1] + '.' : ''); }
+function histDays() {
+  const by = new Map();
+  for (const h of hist.values()) { const d = dayOf(h.at); if (!by.has(d)) by.set(d, []); by.get(d).push(h); }
+  return [...by.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([day, items]) => ({ day, items: items.sort((a, b) => b.at - a.at) }));
+}
+const histSum = arr => arr.reduce((s, h) => s + (h.u != null ? h.u * h.n : 0), 0);
+function histTop(name) {
+  const Q = words(fold(name));
+  if (!Q.length) return [];
+  const g = new Map();
+  for (const h of hist.values()) {
+    const W = words(fold(h.name));
+    if (!Q.every(q => W.some(w => w.startsWith(q)))) continue;
+    const k = normName(h.name) + '|' + bkey(h.br);
+    const o = g.get(k) || { c: 0, x: h };
+    o.c++; if (h.at > o.x.at) o.x = h;
+    g.set(k, o);
+  }
+  return [...g.values()].sort((a, b) => b.c - a.c).slice(0, 2);
 }
 async function remove(id, quiet) {
   const it = items.get(id);
@@ -922,12 +1013,13 @@ function pickRows(st, name, n, mode) {
   const act = o => { st.acts.push(o); return st.acts.length - 1; };
   const cnt = n > 1 ? ' × ' + n : '';
   const ready = D.st === 'base' || D.st === 'all';
+  let h = '';
+  if (mode === 'add' && st.b == null) for (const { c, x } of histTop(name)) h += sugRow('Dodaj „' + x.name + '”' + cnt, 'kupljeno ' + c + '×' + (x.br ? ' · ' + x.br : ''), x.u != null ? eur(x.u * n) : '', 'gen', act({ t: 'hist', x, n }));
   if (!ready) {
-    return mode === 'add' ? sugRow('Dodaj „' + name + '”' + cnt, D.st === 'fail' ? 'bez cijene (cijene nisu učitane)' : 'cijena će se izračunati kad se učitaju cijene', '', 'gen', act({ t: 'gen', name, n, br: '' })) : '<li class="info">Cijene se još učitavaju…</li>';
+    return h + (mode === 'add' ? sugRow('Dodaj „' + name + '”' + cnt, D.st === 'fail' ? 'bez cijene (cijene nisu učitane)' : 'cijena će se izračunati kad se učitaju cijene', '', 'gen', act({ t: 'gen', name, n, br: '' })) : '<li class="info">Cijene se još učitavaju…</li>');
   }
   const all = search(name, 0);
   if (st.b != null && !D.brands[st.b]) st.b = null;
-  let h = '';
   if (st.b == null) {
     const t = typical(name);
     h += sugRow(mode === 'add' ? 'Dodaj „' + name + '”' + cnt + ', bilo koja marka' : 'Bilo koja marka', t ? 'tipična cijena, prema ' + t.ids.length + ' sličnih proizvoda' : 'nema u cjenicima' + (mode === 'add' ? ', dodat će se bez cijene' : ''), t ? '≈ ' + eur(t.c * n) : '', 'gen', act({ t: 'gen', name, n, br: '' }));
@@ -985,7 +1077,8 @@ sug.addEventListener('click', e => pickerClick(e, sugSt, refreshSug, r => {
   inp.value = '';
   sug.hidden = true;
   Object.assign(sugSt, { b: null, more: false, q: '' });
-  if (r.t === 'gen') addItem(r.name, r.n, null, r.br); else addItem(D.N[r.k], r.n, r.k);
+  if (r.t === 'hist') { const k = rowOf(r.x); if (k != null) addItem(D.N[k], r.n, k); else addItem(r.x.name, r.n, null, r.x.br); }
+  else if (r.t === 'gen') addItem(r.name, r.n, null, r.br); else addItem(D.N[r.k], r.n, r.k);
 }));
 $('addf').addEventListener('submit', e => {
   e.preventDefault();
@@ -1118,6 +1211,7 @@ function openSet() {
 }
 $('setb').addEventListener('click', openSet);
 $('datab').addEventListener('click', () => { if (D.st === 'fail') loadData(); else openSet(); });
+$('howb').addEventListener('click', openSet);
 $('setall').addEventListener('click', () => { for (const cb of $('setl').querySelectorAll('input')) cb.checked = true; });
 $('setok').addEventListener('click', () => {
   const codes = [...$('setl').querySelectorAll('input:checked')].map(cb => cb.value);
@@ -1470,6 +1564,7 @@ let svCache = null, svSel = 0, svRun = 0;
 try { $('svsub').checked = localStorage.getItem('kupovina.zamjena') !== '0'; } catch (e) {}
 async function openSave() {
   show('svd');
+  if (loc && !STORES.list) loadStores().then(() => { if ($('svd').open && svCache) renderSave(); }, () => {});
   const run = ++svRun, box = $('svbody');
   $('svnote').textContent = (D.date ? 'Cijene su srednje cijene lanaca od ' + hrDate(D.date) + '. ' : '') + 'U pojedinoj trgovini mogu biti malo drukčije. Uspoređuju se pakiranja slične veličine, a voće i povrće na kilogram preračunava se na traženu količinu.';
   if (D.st === 'fail') { box.innerHTML = '<p class="svx">Cijene nisu učitane, pa se ne može izračunati.</p>'; return; }
@@ -1511,7 +1606,7 @@ function renderSave() {
     const save = i > 0 ? one.tot - p.tot : 0;
     const miss = priced.length - p.cov;
     h += '<li><button type="button" class="bar2' + (i === svSel ? ' sel' : '') + '" data-i="' + i + '" aria-pressed="' + (i === svSel) + '">' +
-      '<span class="bt"><b>' + esc(title) + (p === rec ? '<span class="tag">isplati se</span>' : '') + '</b><small>' + esc(p.used.map(chainName).join(' + ')) + (miss ? ' · +' + miss + ' art. drugdje' : '') + '</small></span>' +
+      '<span class="bt"><b>' + esc(title) + (p === rec ? '<span class="tag">isplati se</span>' : '') + '</b><small>' + esc(p.used.map(chainName).join(' + ') + (p.used.length === 1 ? nearText(p.used[0]) : '')) + (miss ? ' · +' + miss + ' art. drugdje' : '') + '</small></span>' +
       '<span class="bv"><b>' + esc(eur(p.tot)) + '</b>' + (save > 0 ? '<small>−' + esc(eur(save)) + ' od 1 trgovine</small>' : '') + '</span>' +
       '<i style="width:' + (p.tot / maxTot * 100).toFixed(1) + '%"></i></button></li>';
   });
@@ -1523,7 +1618,7 @@ function renderSave() {
   for (const L of p.used) {
     const its = priced.map((r, i) => [r, p.pick[i]]).filter(x => x[1] && x[1].L === L);
     const sub = its.reduce((s, [r, m]) => s + m.c * r.v.n, 0);
-    h += '<section class="grp"><h4><span>' + esc(chainName(L)) + '</span><small>' + its.length + ' art. · ' + esc(eur(sub)) + '</small></h4><ul>';
+    h += '<section class="grp"><h4><span>' + esc(chainName(L)) + '</span><small>' + its.length + ' art. · ' + esc(eur(sub)) + esc(nearText(L)) + '</small></h4><ul>';
     for (const [r, m] of its) {
       const v = r.v, pname = m.k != null ? D.N[m.k] : (v.pn || v.name);
       const per = m.mult !== 1 ? ' · ' + sizeText(r.ref) + ' po ' + eur(Math.round(m.c / m.mult)) + '/kg' : '';
@@ -1585,7 +1680,7 @@ function cleanTpl(d) {
 function hrTime(ms) { if (!ms) return ''; const t = new Date(ms); return t.getDate() + '. ' + (t.getMonth() + 1) + '. ' + t.getFullYear() + '.'; }
 function drawTpl() {
   const nT = tpl ? tpl.items.length : 0;
-  $('tplb').textContent = 'Standardni popis' + (nT ? ' (' + nT + ')' : '');
+  setText($('tplt'), 'Standardni popis' + (nT ? ' (' + nT + ')' : ''));
   if ($('tpd').open) renderTpl();
 }
 function renderTpl() {
@@ -1644,24 +1739,29 @@ $('tpbody').addEventListener('click', async e => {
   const rest = tpl.items.filter((_, j) => j !== i);
   if (await writeTpl(rest.length ? { items: rest, at: tpl.at } : null)) toast('Maknuto sa standardnog popisa: ' + t.name);
 });
-async function loadTpl() {
-  if (!tpl || !tpl.items.length || !canWrite()) return;
+async function loadTpl() { if (tpl && tpl.items.length && canWrite()) { hide('tpd'); putBack(tpl.items, 'standard'); } }
+/* put saved entries (standard list, a day of purchases) back on the list: no duplicates, ticked ones become unticked */
+async function putBack(list, src) {
+  if (!list.length || !canWrite()) return;
   if (!got) { toast('Pričekaj trenutak da se popis učita.'); return; }
-  hide('tpd');
-  const have = [...items.values()].map(view), made = [], opened = [];
-  const total = tpl.items.length;
-  let i = 0;
-  for (const t of tpl.items) {
+  const from = src === 'standard' ? 'Sa standardnog popisa: ' : 'Iz prijašnjih kupnji: ';
+  const have = [...items.values()].map(view), made = [], opened = [], seen = new Set();
+  let i = 0, sent = 0;
+  for (const t of list) {
     i++;
+    const key = t.ean || normName(t.name) + '|' + bkey(t.br); // same rule as findDup
+    if (src === 'povijest' && seen.has(key)) continue; // ticked twice that day; a standard list keeps its rows as saved
+    seen.add(key);
     const ex = have.find(v => (t.ean && v.ean === t.ean) || normName(v.name) === normName(t.name));
     if (ex) { if (ex.done) { patch(ex.id, { done: false }); opened.push(ex.id); } continue; }
-    toast('Stavljam standardni popis… ' + i + ' / ' + total, null, null, true);
-    const body = Object.assign(tplEntry(t), { done: false, added: true, ord: Date.now() + i, src: 'standard' });
+    if (list.length > 3) toast('Stavljam na popis… ' + i + ' / ' + list.length, null, null, true);
+    const body = Object.assign(tplEntry(t), { done: false, added: true, ord: Date.now() + i, src });
     if (!body.ean && !body.pc && (D.st === 'base' || D.st === 'all')) { const ty = typical(body.q || body.name, body.br); if (ty) body.tp = ty.c; }
-    try { made.push(await create(body)); }
+    try { const id = await create(body); if (id) made.push(id); else sent++; }
     catch (e) { toast(soft(e) ? 'Nema veze — nije sve dodano. Pokušaj ponovno.' : 'Nije sve dodano.'); return; }
   }
-  const msg2 = made.length + opened.length === 0 ? 'Sve sa standardnog popisa već je na popisu.' : 'Sa standardnog popisa: dodano ' + made.length + (opened.length ? ', opet za kupiti ' + opened.length : '');
+  if (sent) { toast(from + 'poslano glavnom članu na odobrenje: ' + nStv(sent) + (opened.length ? ', opet za kupiti ' + opened.length : '')); return; }
+  const msg2 = made.length + opened.length === 0 ? 'Sve ' + from.replace(/^S/, 's').replace(/^I/, 'i').replace(': ', '') + ' već je na popisu.' : from + 'dodano ' + made.length + (opened.length ? ', opet za kupiti ' + opened.length : '');
   if (made.length || opened.length) toast(msg2, 'Poništi', async () => { for (const id of made) await remove(id, true); for (const id of opened) patch(id, { done: true }); });
   else toast(msg2);
 }
@@ -1670,20 +1770,8 @@ $('tpquick').addEventListener('click', loadTpl);
 function listenTpl() {
   unsubs.push(db.doc('meta/standard').onSnapshot(s => { tpl = s.exists ? cleanTpl(s.data()) : null; drawTpl(); draw(); }, () => {}));
 }
-const delb = $('delb');
-let delT = 0;
-function disarmDel() { clearTimeout(delT); delb.classList.remove('arm'); delb.textContent = 'Obriši kupljeno'; }
-delb.addEventListener('click', async () => {
-  if (!delb.classList.contains('arm')) {
-    delb.classList.add('arm'); delb.textContent = 'Sigurno? Dodirni opet';
-    clearTimeout(delT); delT = setTimeout(disarmDel, 4000);
-    return;
-  }
-  disarmDel();
-  delBought('Obrisano kupljeno: ');
-});
-$('doneb').addEventListener('click', () => { if (arm($('doneb'), 'Sigurno? Dodirni opet')) delBought('Kupnja gotova, obrisano: '); });
-async function delBought(what) {
+$('doneb').addEventListener('click', () => { if (arm($('doneb'), 'Sigurno? Dodirni opet')) delBought(); });
+async function delBought() { // the purchases are already in the history (recorded on tick); this only clears the ticked items
   if (!canWrite()) return;
   const bought = [...items.values()].filter(isOn).map(it => [it.id, Object.assign({}, it.raw, pend[it.id] || {})]);
   if (!bought.length) return;
@@ -1692,8 +1780,135 @@ async function delBought(what) {
     delete pend[id]; parked.delete(id);
     try { await db.doc('items/' + id).delete(); gone++; } catch (e) {}
   }
-  toast(what + gone, 'Poništi', async () => { for (const [id, body] of bought) { try { await db.doc('items/' + id).set(body); } catch (e) {} } });
+  toast('Kupnja spremljena: ' + nArt(gone), 'Poništi', async () => { for (const [id, body] of bought) { try { await db.doc('items/' + id).set(body); } catch (e) {} } });
 }
+/* the history screen */
+let hrCur = null;
+function drawHist() {
+  const days = histDays(), last = days[0];
+  setText($('hists'), last ? 'Zadnja: ' + dayLabel(last.day) + ' · ' + nArt(last.items.length) : 'Još ništa kupljeno');
+  if (screen !== 'hist') return;
+  const now = new Date(), ym = dayOf(now).slice(0, 7), mon = [...hist.values()].filter(h => dayOf(h.at).startsWith(ym)), noP = mon.filter(h => h.u == null).length;
+  $('hsum').innerHTML = '<div class="big"><span id="hsumv">' + (mon.length ? '≈ ' + esc(eur(histSum(mon))) : '—') + '</span><small>u ' + MONTHS[now.getMonth()] + (mon.length ? ' kupljeno' : ' još ništa kupljeno') + '</small></div><p class="dk">po cjenicima, ne što si platio' + (noP ? ' · ' + noP + ' bez cijene' : '') + '</p>';
+  $('hqf').hidden = days.length < 2;
+  const q = normName($('hq').value), open = new Set([...document.querySelectorAll('#hbody .day[open]')].map(d => d.dataset.day));
+  const shown = q ? days.map(d => ({ day: d.day, items: d.items.filter(h => normName(h.name).includes(q)) })).filter(d => d.items.length) : days;
+  let h = '';
+  if (!days.length) h = '<p class="svx">Ovdje ostaje sve što kupiš. U trgovini označi što si uzeo, i to je to.</p>';
+  else if (!shown.length) h = '<p class="svx">Ništa s „' + esc($('hq').value.trim()) + '” u prijašnjim kupnjama.</p>';
+  shown.slice(0, 60).forEach((d, i) => {
+    const sum = histSum(d.items), isOpen = open.size ? open.has(d.day) : i === 0;
+    h += '<details class="day" data-day="' + d.day + '"' + (isOpen || q ? ' open' : '') + '><summary><span>' + dayLabel(d.day) + '</span><small>' + nArt(d.items.length) + (sum ? ' · ≈ ' + esc(eur(sum)) : '') + '</small></summary><ul>' +
+      d.items.map(x => {
+        const sub = [x.pn && normName(x.pn) !== normName(x.name) ? x.pn : x.br, mode === 'kuc' && kuc && x.by && x.by !== kuc.uid ? 'uzeto: ' + who(x.by) : ''].filter(Boolean).join(' · ');
+        return '<li class="hr"><button type="button" class="tk" data-h="' + x.id + '"><span class="tx"><span class="nm">' + qn(x.n) + '<span>' + esc(x.name) + '</span></span>' + (sub ? '<span class="sb">' + esc(sub) + '</span>' : '') + '</span>' + (x.u != null ? '<span class="pr">' + esc(eur(x.u * x.n)) + '</span>' : '') + '</button><button type="button" class="ad" data-add="' + x.id + '" aria-label="Dodaj na popis: ' + esc(x.name) + '">Dodaj</button></li>';
+      }).join('') + '</ul><div class="row2"><button type="button" class="gb" data-all="' + d.day + '">Dodaj sve opet (' + d.items.length + ')</button></div></details>';
+  });
+  $('hbody').innerHTML = h;
+  $('hclr').hidden = !days.length;
+}
+$('hq').addEventListener('input', drawHist);
+$('hbody').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.add) { const x = hist.get(b.dataset.add); if (x) putBack([x], 'povijest'); }
+  else if (b.dataset.all) { const d = histDays().find(d => d.day === b.dataset.all); if (d) putBack(d.items, 'povijest'); }
+  else if (b.dataset.h) {
+    hrCur = hist.get(b.dataset.h);
+    if (!hrCur) return;
+    $('hrh').textContent = (hrCur.n > 1 ? hrCur.n + ' × ' : '') + hrCur.name;
+    $('hrp').textContent = dayLabel(dayOf(hrCur.at)) + (hrCur.u != null ? ' · ' + eur(hrCur.u * hrCur.n) + (hrCur.pd ? ' po cjeniku od ' + hrDate(hrCur.pd) : '') : ' · bez cijene');
+    show('hrd');
+  }
+});
+$('hquick').addEventListener('click', () => { const d = histDays()[0]; if (d) putBack(d.items, 'povijest'); });
+$('hradd').addEventListener('click', () => { hide('hrd'); if (hrCur) putBack([hrCur], 'povijest'); });
+$('hrx').addEventListener('click', () => hide('hrd'));
+$('hrd').addEventListener('close', disarmB);
+$('hrdel').addEventListener('click', async () => {
+  if (!hrCur || !arm($('hrdel'), 'Sigurno? Dodirni opet')) return;
+  const x = hrCur;
+  hide('hrd');
+  try { await db.doc('history/' + x.id).delete(); } catch (e) { toast('Nije obrisano. Pokušaj ponovno.'); return; }
+  toast('Obrisano iz povijesti: ' + x.name, 'Poništi', () => db.doc('history/' + x.id).set(x.raw).catch(() => toast('Vraćanje nije uspjelo.')));
+});
+$('hclr').addEventListener('click', async () => {
+  if (!canWrite() || !arm($('hclr'), 'Sigurno? Dodirni opet')) return;
+  const all = [...hist.values()];
+  for (const x of all) { try { await db.doc('history/' + x.id).delete(); } catch (e) {} }
+  toast('Povijest je obrisana (' + nArt(all.length) + ').', 'Poništi', async () => { for (const x of all) { try { await db.doc('history/' + x.id).set(x.raw); } catch (e) {} } });
+});
+$('histb').addEventListener('click', () => openScreen('hist'));
+
+/* ---------- trgovine u blizini (nearby stores): the list from app/data/stores.json, distance from the phone's position ---------- */
+const STORES = { list: null, loading: null };
+let loc = null, stMore = false, stOff = new Set();
+try { loc = JSON.parse(localStorage.getItem('kupovina.loc')) || null; stOff = new Set(JSON.parse(localStorage.getItem('kupovina.trgoff')) || []); } catch (e) {}
+function loadStores() {
+  if (STORES.list) return Promise.resolve(STORES.list);
+  if (!STORES.loading) STORES.loading = fetch('data/stores.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(a => (STORES.list = Array.isArray(a) ? a : []), e => { STORES.loading = null; throw e; });
+  return STORES.loading;
+}
+const kmOf = (a, b) => { const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
+const kmText = d => (d < 10 ? d.toFixed(1).replace('.', ',') : String(Math.round(d))) + ' km';
+const chainLabel = code => (DEF_CHAINS.find(c => c[0] === code) || [, code])[1];
+const dirUrl = s => 'https://www.google.com/maps/dir/?api=1&destination=' + s.lat + ',' + s.lon;
+function nearText(L) { // for Super ušteda: the nearest store of a chain, by its price letter
+  const code = (D.chains.find(c => c[2] === L) || [])[0];
+  if (!loc || !STORES.list || !code) return '';
+  let best = null;
+  for (const s of STORES.list) if (s.c === code && s.lat != null) { const d = kmOf(loc, s); if (best == null || d < best) best = d; }
+  return best == null ? '' : ' · najbliža ' + kmText(best);
+}
+function drawChips() {
+  $('schips').innerHTML = DEF_CHAINS.map(c => '<button type="button" class="chip' + (stOff.has(c[0]) ? '' : ' on') + '" data-c="' + c[0] + '" aria-pressed="' + !stOff.has(c[0]) + '">' + esc(c[1]) + '</button>').join('');
+}
+async function drawStores() {
+  if (screen !== 'stores') return;
+  $('sasktx').textContent = loc ? 'Udaljenosti su od tvoje lokacije (' + new Date(loc.at).getHours() + ':' + String(new Date(loc.at).getMinutes()).padStart(2, '0') + ').' : 'Da nađem trgovine blizu tebe, treba mi lokacija. Ostaje na mobitelu.';
+  $('sloc').textContent = loc ? 'Osvježi lokaciju' : 'Koristi moju lokaciju';
+  $('sloc').className = loc ? 'gb' : 'pb';
+  const box = $('sbody'), q = fold($('sq').value).trim();
+  let all;
+  try { all = await loadStores(); } catch (e) { box.innerHTML = ''; $('snote').textContent = 'Popis trgovina se ne može učitati. Provjeri internet pa pokušaj ponovno.'; $('smore').hidden = true; return; }
+  if (screen !== 'stores') return;
+  let rows = all.filter(s => !stOff.has(s.c) && (!q || fold(s.t).includes(q) || (s.z && String(s.z).startsWith(q))));
+  for (const s of rows) s.d = loc && s.lat != null ? kmOf(loc, s) : null;
+  if (!q) rows = rows.filter(s => s.d != null && s.d <= (stMore ? 25 : 10));
+  rows.sort((a, b) => (a.d == null) - (b.d == null) || (a.d || 0) - (b.d || 0) || (a.lat == null) - (b.lat == null) || (a.t || '').localeCompare(b.t || '', 'hr'));
+  const lim = q ? 60 : stMore ? 50 : 20, shown = rows.slice(0, lim);
+  $('snote').textContent = !loc && !q ? 'Dopusti lokaciju ili upiši grad, pa ćeš vidjeti trgovine.' : !rows.length ? (q ? 'Nema trgovina odabranih lanaca za „' + $('sq').value.trim() + '”.' : 'Nema trgovina odabranih lanaca do ' + (stMore ? 25 : 10) + ' km.') : (q ? nStores(rows.length) + ' za „' + $('sq').value.trim() + '”' : 'Najbliže trgovine do ' + (stMore ? 25 : 10) + ' km') + (shown.length < rows.length ? ' · prikazano ' + shown.length : '');
+  box.innerHTML = shown.map(s => '<li><span class="a"><b>' + esc(chainLabel(s.c)) + (s.n && fold(s.n) !== fold(chainLabel(s.c)) ? ' <small>' + esc(s.n) + '</small>' : '') + '</b><small>' + esc([s.a, s.t].filter(Boolean).join(', ') || 'adresa nije upisana u karti') + '</small>' + (s.x ? '<small>≈ lokacija približna</small>' : '') + '</span>' +
+    (s.d != null ? '<span class="km">' + kmText(s.d) + '</span>' : '') + (s.lat != null ? '<a class="go" href="' + esc(dirUrl(s)) + '" target="_blank" rel="noopener">Vodi me</a>' : '') + '</li>').join('');
+  $('smore').hidden = !!q || !loc || stMore; // to 25 km, once
+}
+const nStores = n => n + (n === 1 ? ' trgovina' : n < 5 ? ' trgovine' : ' trgovina');
+$('schips').addEventListener('click', e => {
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  if (stOff.has(b.dataset.c)) stOff.delete(b.dataset.c); else stOff.add(b.dataset.c);
+  try { localStorage.setItem('kupovina.trgoff', JSON.stringify([...stOff])); } catch (err) {}
+  drawChips(); drawStores();
+});
+$('sq').addEventListener('input', () => { clearTimeout(sqT); sqT = setTimeout(drawStores, 150); });
+let sqT = 0;
+$('sf').addEventListener('submit', e => { e.preventDefault(); $('sq').blur(); drawStores(); });
+$('smore').addEventListener('click', () => { stMore = true; drawStores(); });
+$('sbody').addEventListener('click', e => { const a = e.target.closest('a.go'); if (a && window.Capacitor) { e.preventDefault(); openExternal(a.href); } });
+$('sloc').addEventListener('click', () => {
+  if (!navigator.geolocation) { toast('Ovaj mobitel ne daje lokaciju. Upiši grad ili poštanski broj.'); $('sq').focus(); return; }
+  $('sloc').disabled = true; $('sloc').textContent = 'Tražim lokaciju…';
+  navigator.geolocation.getCurrentPosition(p => {
+    loc = { lat: p.coords.latitude, lon: p.coords.longitude, at: Date.now() };
+    try { localStorage.setItem('kupovina.loc', JSON.stringify(loc)); } catch (e) {}
+    $('sloc').disabled = false; stMore = false; drawStores();
+  }, err => {
+    $('sloc').disabled = false; drawStores();
+    toast(err && err.code === 1 ? 'Lokacija nije dopuštena. Upiši grad ili poštanski broj.' : 'Lokacija trenutno nije dostupna. Upiši grad ili poštanski broj.');
+    $('sq').focus();
+  }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+});
+$('tilet').addEventListener('click', () => openScreen('stores'));
 
 /* ---------- list actions ---------- */
 let lpT = 0, lpFired = false, lpX = 0, lpY = 0;
@@ -1810,17 +2025,12 @@ function asText() {
   return out.join('\n');
 }
 copyb.addEventListener('click', async () => {
-  const t = asText();
+  const t = asText(), P = CP();
   try {
-    await navigator.clipboard.writeText(t);
-    copyb.textContent = 'Kopirano ✓';
-    setTimeout(() => { copyb.textContent = 'Kopiraj što još treba'; }, 2200);
-  } catch (e) {
-    $('cpt').value = t;
-    show('cpd');
-    $('cpt').focus();
-    $('cpt').select();
-  }
+    if (P.Share) await P.Share.share({ text: t, dialogTitle: 'Podijeli popis' });
+    else if (navigator.share) await navigator.share({ text: t });
+    else { await navigator.clipboard.writeText(t); toast('Popis je kopiran. Zalijepi ga u poruku.'); }
+  } catch (e) { if (!e || !/abort|cancel/i.test(e.name + ' ' + e.message)) copyDialog(t); }
 });
 $('cpx').addEventListener('click', () => hide('cpd'));
 $('tb').addEventListener('click', () => { const f = tFn; untoast(); if (f) f(); });
@@ -1830,6 +2040,7 @@ $('bkup').addEventListener('click', () => {
   const docs = {};
   for (const it of items.values()) docs['items/' + it.id] = Object.assign({}, it.raw, pend[it.id] || {});
   if (tpl) docs['meta/standard'] = tpl;
+  for (const h of hist.values()) docs['history/' + h.id] = h.raw;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'popis-za-kupovinu', v: 1, at: Date.now(), docs })], { type: 'application/json' }));
   a.download = 'popis-za-kupovinu-' + new Date().toISOString().slice(0, 10) + '.json';
@@ -1846,18 +2057,23 @@ $('bkfile').addEventListener('change', async () => {
   try { const j = JSON.parse(await f.text()); if (j && j.app === 'popis-za-kupovinu' && j.docs && typeof j.docs === 'object') docs = j.docs; } catch (e) {}
   if (!docs) { toast('Ovo nije kopija popisa. Odaberi datoteku popis-za-kupovinu-….json'); return; }
   const made = [];
+  let sent = 0, back = 0;
   for (const [p, d] of Object.entries(docs)) {
-    if (!p.startsWith('items/') || !d || typeof d !== 'object') continue;
+    if (!d || typeof d !== 'object') continue;
+    if (p.startsWith('history/') && !hist.has(p.slice(8))) { try { await db.doc(p).set(d); back++; } catch (e) {} continue; }
+    if (!p.startsWith('items/')) continue;
     const v = clean(p.slice(6), d);
     if (findDup(v.name, v.ean, v.br)) continue;
-    try { made.push(await create(Object.assign({}, d, { added: true }))); }
+    try { const id = await create(Object.assign({}, d, { added: true })); if (id) made.push(id); else sent++; } // no id: it went to the main member for approval
     catch (e) { toast('Nije sve vraćeno iz kopije. Pokušaj ponovno.'); break; }
   }
   const t = !tpl && cleanTpl(docs['meta/standard']);
   if (t) await writeTpl(t);
   hide('setd');
-  if (made.length) toast('Vraćeno iz kopije: ' + nArt(made.length) + '.', 'Poništi', async () => { for (const id of made) await remove(id, true); });
-  else toast('Sve iz kopije već je na popisu.');
+  const hb = back ? ', prijašnjih kupnji ' + back : '';
+  if (sent) toast('Iz kopije poslano glavnom članu na odobrenje: ' + nStv(sent) + hb + '.');
+  else if (made.length) toast('Vraćeno iz kopije: ' + nArt(made.length) + hb + '.', 'Poništi', async () => { for (const id of made) await remove(id, true); });
+  else toast(back ? 'Vraćeno iz kopije: prijašnjih kupnji ' + back + '.' : 'Sve iz kopije već je na popisu.');
 });
 
 /* ---------- kućanstvo: switch, members, bundles sent for approval ---------- */
@@ -1904,23 +2120,32 @@ function arm(btn, text, key) {
 }
 
 let screen = 'home';
+function showScreen(s, title) {
+  screen = s;
+  for (const id of ['home', 'lview', 'hview', 'sview']) $(id).hidden = id !== { home: 'home', list: 'lview', hist: 'hview', stores: 'sview' }[s];
+  $('back').hidden = s === 'home';
+  document.body.classList.toggle('nodock', s === 'hist' || s === 'stores');
+  $('h1t').textContent = title;
+  scrollTo(0, 0);
+}
 function goHome() {
   if (selOn) setSel(false);
-  screen = 'home';
-  $('home').hidden = false; $('lview').hidden = true; $('back').hidden = true;
-  $('h1t').textContent = 'Popis za kupovinu';
+  showScreen('home', 'Popis za kupovinu');
   drawHome();
-  scrollTo(0, 0);
 }
 function openList(m) {
   if (m === 'kuc' && !remote) { openHH(); return; }
   setMode(m);
   if (screen === 'home' && !window.Capacitor) { try { history.pushState({ list: m }, ''); } catch (e) {} }
-  screen = 'list';
-  $('home').hidden = true; $('lview').hidden = false; $('back').hidden = false;
-  $('h1t').textContent = m === 'kuc' ? 'Kućanstvo' + (kuc && kuc.name ? ' ' + kuc.name : '') : 'Moj popis';
-  scrollTo(0, 0);
+  showScreen('list', m === 'kuc' ? 'Kućanstvo' + (kuc && kuc.name ? ' ' + kuc.name : '') : 'Moj popis');
 }
+function openScreen(s) { // 'hist' sits on top of the list, 'stores' on top of the home screen
+  if (selOn) setSel(false);
+  if (!window.Capacitor) { try { history.pushState({ s }, ''); } catch (e) {} }
+  showScreen(s, s === 'hist' ? 'Prijašnje kupnje' : 'Trgovine u blizini');
+  if (s === 'hist') drawHist(); else { drawChips(); drawStores(); }
+}
+const upFrom = () => { if (screen === 'hist') openList(mode); else if (screen !== 'home') goHome(); };
 function drawHome() {
   const sumOf = snaps => { const o = { n: 0, left: 0, wait: false }; for (const sn of snaps) { if (!sn.exists) continue; const v = clean(sn.id, sn.data()); o.n++; const pr = priceOf(v); if (pr.u == null) { if (pr.kind === 'wait') o.wait = true; continue; } if (!v.done) o.left += pr.u * v.n; } return o; };
   const m = dbs.moj ? sumOf(dbs.moj.peek('items')) : { n: 0, left: 0, wait: false };
@@ -1936,24 +2161,25 @@ function drawHome() {
     if (dep) $('tks').textContent += ' · ' + (dep.uid === kuc.uid ? 'ti vodiš popis ' : 'popis vodi ' + who(dep.uid) + ' ') + untilText(dep.until);
   } else { $('tkv').textContent = '—'; $('tks').textContent = 'Napravi ili se pridruži'; $('tkn').hidden = true; }
   const me = kuc && memberOf(kuc.uid);
-  $('tps').textContent = !kuc ? 'Ime, uloga i obavijesti, kad budeš u kućanstvu' : me ? [me.name, me.tag, isOwner() ? 'glavni član' : '', me.ntfy ? 'obavijesti uključene' : ''].filter(Boolean).join(' · ') : 'Učitavam…';
+  $('tps').hidden = !kuc;
+  $('tps').textContent = !kuc ? '' : me ? [me.name, me.tag, isOwner() ? 'glavni član' : '', me.ntfy ? 'obavijesti uključene' : ''].filter(Boolean).join(' · ') : 'Učitavam…';
 }
 /* back: close what is on top first, then the list goes back to the home screen; only from there does the app leave */
 function goBack() {
   const open = [...document.querySelectorAll('dialog[open]')];
   if (open.length) { const d = open[open.length - 1]; if (d.id === 'livd') liveStop(); else hide(d.id); return true; }
-  if (screen === 'list') { goHome(); return true; }
+  if (screen !== 'home') { upFrom(); return true; }
   return false;
 }
 if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
   window.Capacitor.Plugins.App.addListener('backButton', () => { if (!goBack()) window.Capacitor.Plugins.App.exitApp(); });
 } else {
-  addEventListener('popstate', () => { if (screen === 'list') goHome(); }); // browser back from a list returns home
+  addEventListener('popstate', upFrom); // browser back: history → list → home
 }
 $('tilem').addEventListener('click', () => openList('moj'));
 $('tilek').addEventListener('click', () => openList('kuc'));
 $('tilep').addEventListener('click', openHH);
-$('back').addEventListener('click', goHome);
+$('back').addEventListener('click', upFrom);
 function setMode(m) {
   if (m === 'kuc' && !remote) { openHH(); return; }
   mode = m;
@@ -1965,9 +2191,10 @@ function setMode(m) {
 function useDb(d) {
   for (const u of unsubs) { try { u(); } catch (e) {} }
   unsubs = [];
-  db = d || null; items = new Map(); for (const k in pend) delete pend[k]; busy.clear(); parked.clear(); got = false; fresh = false; tpl = null; subs = 0; bundles = new Map();
+  db = d || null; items = new Map(); for (const k in pend) delete pend[k]; busy.clear(); parked.clear(); got = false; fresh = false; tpl = null; subs = 0; bundles = new Map(); hist = new Map();
   if (db) {
     listen(); listenTpl();
+    unsubs.push(db.collection('history').onSnapshot(s => { hist = new Map(s.docs.filter(x => x.exists && x.data()).map(x => [x.id, cleanHist(x.id, x.data())])); drawHist(); draw(); }, () => {}));
     if (mode === 'kuc') unsubs.push(db.collection('bundles').onSnapshot(s => { bundles = new Map(s.docs.filter(x => x.exists && x.data() && Array.isArray(x.data().items)).map(x => [x.id, Object.assign({ id: x.id }, x.data())])); drawBund(); }, () => {}));
   }
   drawTpl(); draw(); drawBund(); refreshSug();

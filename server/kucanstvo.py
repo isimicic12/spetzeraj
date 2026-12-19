@@ -19,7 +19,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 APP = HERE.parent / "app"
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O, 1/I: the code is read out loud and typed
-COLLECTIONS = ("items", "bundles", "meta")
+COLLECTIONS = ("items", "bundles", "meta", "history")  # any member may write items and history (ticks, deletes); bundles are checked below
+TOKEN_Q = re.compile(r"([?&]t=)[^&\s\"]+")
+
+
+def redact(s):
+    """Hide the member token the event stream carries in its URL, so it never lands in a log."""
+    return TOKEN_Q.sub(r"\1…", s)
 MAX_BODY = 200_000  # bytes per request; a bundle of 50 items is about 5 KB
 NO_CACHE = ("/", "/index.html", "/sw.js", "/manifest.webmanifest", "/data/meta.json")
 NTFY = "https://ntfy.sh"  # push notifications go through ntfy (open source); --ntfy points at a self-hosted one later
@@ -328,7 +334,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def log_message(self, fmt, *args):
         if not self.quiet:
-            super().log_message(fmt, *args)
+            super().log_message(fmt, *(redact(str(a)) for a in args))
 
     # ----- static app -----
     def end_headers(self):

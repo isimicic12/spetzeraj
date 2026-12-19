@@ -47,4 +47,7 @@
     <!-- the barcode photo: <input type=file capture=environment> opens the camera only if this is declared -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- "Trgovine u blizini": the WebView asks for the position only after the user taps the button -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 </manifest>

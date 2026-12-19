@@ -18,3 +18,5 @@ Thumbs.db
 node_modules/
 # household server data (back it up by copying the file)
 server/kucanstvo.sqlite*
+# raw Overpass answers kept by tools/build_stores.py (delete to refresh)
+tools/overpass_cache/

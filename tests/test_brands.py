@@ -21,7 +21,7 @@ async def main(URL):
         await page.wait_for_selector(".it")
         await page.wait_for_function("document.getElementById('datab').textContent.startsWith('Cijene od')", timeout=60000)
         await page.wait_for_timeout(2500)   # let the single-chain file load too
-        ok(await page.text_content("#tplb") == "Standardni popis", "standard-list button shown")
+        ok(await page.text_content("#tplt") == "Standardni popis", "standard-list row shown")
         # --- brand picker ---
         await page.fill("#nyt", "mlijeko"); await page.wait_for_selector("#sug .chip")
         lbl = await page.text_content("#sug .brands .lbl"); chips = await page.eval_on_selector_all("#sug .chips .chip", "els => els.map(e => e.textContent.trim())")
@@ -83,14 +83,14 @@ async def main(URL):
         n_items = await page.evaluate("window.__items.size")
         ok(tdoc and len(tdoc["items"]) == n_items, f"saved {len(tdoc['items']) if tdoc else 0} of {n_items} items as the standard list")
         print("    toast:", await page.text_content("#tt"))
-        ok("(" in await page.text_content("#tplb"), "button shows the count: " + await page.text_content("#tplb"))
+        ok("(" in await page.text_content("#tplt"), "row shows the count: " + await page.text_content("#tplt"))
         await page.click("#tpsave"); ok("Dodirni opet" in await page.text_content("#tpsave"), "replacing asks for a second tap")
         await page.click("#tpx")
         # tick everything, then delete what was bought
         for el in await page.query_selector_all("li.it:not(.on) .tk"): await el.click()
         await page.wait_for_timeout(500)
-        await page.click("#delb"); ok("Dodirni opet" in await page.text_content("#delb"), "clear-bought asks first")
-        await page.click("#delb"); await page.wait_for_timeout(800)
+        await page.click("#doneb"); ok("Dodirni opet" in await page.text_content("#doneb"), "finish button asks first")
+        await page.click("#doneb"); await page.wait_for_timeout(800)
         ok(await page.evaluate("window.__items.size") == 0, "bought items deleted")
         await page.wait_for_selector("#tpquick:not([hidden])")
         print("    empty-state button:", await page.text_content("#tpquick"))
@@ -101,6 +101,7 @@ async def main(URL):
         ok(await page.evaluate("[...window.__items.values()].some(d => d.br === 'Spar' || d.br === 'S-budget' || (d.ean && d.pc.includes('d')))"), "brand/product choices kept in the standard list")
         # loading again adds nothing
         await page.click("#tplb"); await page.click("#tpload"); await page.wait_for_timeout(500)
+        print("    toast:", await page.text_content("#tt"))
         ok("već je na popisu" in await page.text_content("#tt"), "loading twice doesn't duplicate")
         # super ušteda keeps a locked brand when swapping is off
         await page.fill("#nyt", "mlijeko"); await page.wait_for_selector("#sug .chip")

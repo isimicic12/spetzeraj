@@ -1,6 +1,6 @@
 # Plan: Prijašnje kupnje + Trgovine u blizini (council-reviewed, 19. 12. 2026.)
 
-Status: PLAN ONLY, nothing built. Reviewed by four council seats (backend engineer, UI/UX designer, user panel = average/smart/hurried user, skeptic); chairman verified every blocking finding in the code. Rulings and open items: COUNCIL.md §"19. 12. 2026.". Mock-up of the screens: docs/mock/povijest-karta.html.
+Status: BUILT 19. 12. 2026. (history, nearby stores, §3 fixes; see git log). Kept as the design record. Reviewed by four council seats (backend engineer, UI/UX designer, user panel = average/smart/hurried user, skeptic); chairman verified every blocking finding in the code. Rulings and open items: COUNCIL.md §"19. 12. 2026.". Mock-up of the screens: docs/mock/povijest-karta.html.
 
 ## 0. Facts (verified)
 
