@@ -56,7 +56,7 @@ takes a photo instead. No barcode plugin is needed: the vendored ZXing reads the
 The shared list lives on the household server (`python server/kucanstvo.py` on the PC, later the Pi). The
 web version is served by that server and knows where it is; the Android app does not, so "Napravi novo
 kućanstvo" shows an "Adresa poslužitelja" field (today the dev tunnel address, e.g.
-`https://xwx1hrnw-8000.euw.devtunnels.ms`), and joining with the full invite link fills it in by itself.
+`https://popis-kupovina-8000.euw.devtunnels.ms`), and joining with the full invite link fills it in by itself.
 The address is remembered. When the server moves, members re-join with a new link.
 
 Three Capacitor plugins are in: `@capacitor/app` (back button), `@capacitor/share` (the Android share sheet for "Podijeli pozivnicu"; the
