@@ -57,7 +57,8 @@ The shared list lives on the household server (`python server/kucanstvo.py` on t
 web version is served by that server and knows where it is; the Android app does not, so "Napravi novo
 kućanstvo" shows an "Adresa poslužitelja" field (today the dev tunnel address, e.g.
 `https://popis-kupovina-8000.euw.devtunnels.ms`), and joining with the full invite link fills it in by itself.
-The address is remembered. When the server moves, members re-join with a new link.
+The address is remembered. When the server moves (a new tunnel address), every member opens Kućanstvo →
+"Poslužitelj" → "Promijeni adresu" and types the new one: membership and list stay, only the address changes.
 
 Three Capacitor plugins are in: `@capacitor/app` (back button), `@capacitor/share` (the Android share sheet for "Podijeli pozivnicu"; the
 WebView has no Web Share API) and `@capacitor/app-launcher` (opens the ntfy link in the ntfy app instead of

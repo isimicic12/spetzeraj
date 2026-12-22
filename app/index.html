@@ -403,6 +403,7 @@ dialog h3{margin:0 0 8px;font-size:21px;overflow-wrap:anywhere}
 <div class="pbox" id="hhdep"><p><b>Predaja popisa</b></p><p class="dk" id="hhdepp"></p><div class="row2" id="hhdeppick"><select id="hhdepwho" aria-label="Kome"></select><select id="hhdephow" aria-label="Na koliko"><option value="4h">na 4 sata</option><option value="tomorrow">do sutra navečer</option><option value="0">dok ga ne vratim</option></select></div><div class="row2"><button class="pb" type="button" id="hhdepok">Predaj popis</button><button class="gb" type="button" id="hhdepx" hidden>Vrati popis</button></div></div>
 <div class="pbox"><p><b>Pozivnica</b> · kod <b id="hhcodev"></b></p><p class="dk" id="hhlink"></p><div id="hhqr"></div><div class="row2"><button class="pb" type="button" id="hhshare">Podijeli pozivnicu</button><button class="gb" type="button" id="hhcopy">Kopiraj pozivnicu</button></div><div class="row2"><button class="gb" type="button" id="hhnewcode" hidden>Novi kod</button></div></div>
 <div class="pbox"><p><b>Obavijesti na mobitel</b></p><p class="dk" id="hhpushp"></p><ol class="dk" id="hhpushsteps" hidden style="margin:6px 0 0;padding-left:20px"><li>Instaliraj besplatnu aplikaciju <b>ntfy</b> iz Trgovine Play.</li><li>Otvori <a id="hhpusha" href="#" target="_blank" rel="noopener">ovu poveznicu</a> i u ntfy dodirni <b>Subscribe</b> (Pretplati se).</li><li>Dodirni „Probna obavijest” i provjeri da stigne.</li></ol><div class="row2"><button class="gb" type="button" id="hhpushon">Uključi obavijesti</button><button class="gb" type="button" id="hhpushtest" hidden>Probna obavijest</button></div></div>
+<div class="pbox" id="hhsrv" hidden><p><b>Poslužitelj</b></p><p class="dk" id="hhsrvp"></p><div class="row2" id="hhsrvrow"><button class="gb" type="button" id="hhsrvb">Promijeni adresu</button></div><form id="hhsrvf" hidden><label class="fld"><span>Nova adresa (dobiješ je od glavnog člana)</span><input id="hhsrvu" type="url" maxlength="200" autocomplete="off" placeholder="https://…"></label><p class="err" id="hhsrverr" hidden></p><div class="row2"><button class="pb" type="submit" id="hhsrvok">Spremi</button><button class="gb" type="button" id="hhsrvx">Odustani</button></div></form></div>
 <p class="fine" id="hhleavep"></p>
 <div class="row2"><button class="gb danger" type="button" id="hhleave">Napusti kućanstvo</button><button class="pb" type="button" id="hhx">Zatvori</button></div>
 </div>
@@ -2310,6 +2311,8 @@ function renderHH() {
   if (topic) $('hhpusha').href = (kuc.ntfy || 'https://ntfy.sh') + '/' + topic;
   $('hhpushon').textContent = topic ? 'Isključi obavijesti' : 'Uključi obavijesti';
   $('hhpushtest').hidden = !topic;
+  $('hhsrv').hidden = !!serverAt(); // the web app lives on the server itself; only the Android app can be pointed elsewhere
+  $('hhsrvp').textContent = 'Kućanstvo je na ' + kuc.url + '. Ako se poslužitelj preselio, upiši novu adresu; članstvo i popis ostaju.';
   $('hhleave').textContent = own ? 'Obriši kućanstvo' : 'Napusti kućanstvo';
   $('hhleavep').textContent = own ? 'Brisanje miče zajednički popis svim članovima i ne može se poništiti. Vlastiti popisi ostaju.' : 'Tvoj vlastiti popis ostaje. Vratiti se možeš kodom.';
   disarmB();
@@ -2319,6 +2322,27 @@ $('hhgojn').addEventListener('click', () => pickKind('join'));
 $('hhgomk').addEventListener('click', () => pickKind('make'));
 $('hhback').addEventListener('click', () => { $('hhform').hidden = true; $('hhpick').hidden = false; $('hhxrow').hidden = false; });
 for (const id of ['hhx', 'hhx2']) $(id).addEventListener('click', () => hide('hhd'));
+// the server moved (new tunnel address): same household, same membership, only the address changes
+$('hhsrvb').addEventListener('click', () => { $('hhsrvf').hidden = false; $('hhsrvrow').hidden = true; $('hhsrvu').value = kuc.url; $('hhsrvu').focus(); });
+$('hhsrvx').addEventListener('click', () => { $('hhsrvf').hidden = true; $('hhsrvrow').hidden = false; $('hhsrverr').hidden = true; });
+$('hhsrvf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = m => { $('hhsrverr').textContent = m; $('hhsrverr').hidden = false; };
+  let url = $('hhsrvu').value.trim().replace(/\/+$/, '');
+  if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+  if (!url) { err('Upiši adresu poslužitelja.'); $('hhsrvu').focus(); return; }
+  $('hhsrvok').disabled = true;
+  try {
+    const r = await fetch(url + '/api/h/' + kuc.hid, { headers: { Authorization: 'Bearer ' + kuc.token } });
+    if (r.status === 401 || r.status === 404) { err('Na toj adresi nema tvog kućanstva. Provjeri adresu kod glavnog člana.'); return; }
+    if (!r.ok) throw new Error(String(r.status));
+    kuc.url = url; saveKuc();
+    try { localStorage.setItem('kupovina.kuc.url', JSON.stringify(url)); } catch (e2) {}
+    $('hhsrvx').click(); startRemote(); renderHH();
+    toast('Adresa poslužitelja spremljena.');
+  } catch (e2) { err('Poslužitelj se ne javlja na ' + url + '. Provjeri adresu i internet.'); }
+  finally { $('hhsrvok').disabled = false; }
+});
 $('hhd').addEventListener('close', () => { disarmB(); $('hhform').hidden = true; $('hhpick').hidden = false; });
 function baseUrl() { let u = ($('hhurl').value || serverAt()).trim().replace(/\/+$/, ''); if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u; return u; }
 $('hhok').addEventListener('click', async () => {

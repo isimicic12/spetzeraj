@@ -208,6 +208,26 @@ async def main(_url_of_plain_server=None):
             await page.wait_for_function(PRICES, timeout=60000)
             got = [u for u in urls if "base.csv" in u]
             ok(got and got[-1].startswith(want + "/data/base.csv?v=") and not errs, name, str(urls[:6]) + str(errs[:1]))
+            if srv == base:  # the server moved: the Android app changes the address and keeps the membership
+                await page.goto(base + "/j/" + code)  # the invite link is the household server's
+                await page.wait_for_selector("#hhd[open]")
+                await page.fill("#hhme", "Luka")
+                await page.click("#hhok")
+                await page.wait_for_selector("#hhin:not([hidden])", timeout=15000)
+                ok(await page.evaluate("!document.querySelector('#hhsrv').hidden && document.querySelector('#hhsrvp').textContent.includes(%r)" % base), "Android: the household dialog shows the server address")
+                await page.click("#hhsrvb")
+                await page.fill("#hhsrvu", "http://127.0.0.1:1")
+                await page.click("#hhsrvok")
+                await page.wait_for_function("document.querySelector('#hhsrverr').textContent.includes('ne javlja')", timeout=15000)
+                await page.fill("#hhsrvu", base + "/nema")  # answers, but not with this household
+                await page.click("#hhsrvok")
+                await page.wait_for_function("document.querySelector('#hhsrverr').textContent.includes('nema tvog')", timeout=15000)
+                ok(await page.evaluate("JSON.parse(localStorage.getItem('kupovina.kuc')).url") == base, "...a dead or wrong address changes nothing")
+                await page.fill("#hhsrvu", base + "/")
+                await page.click("#hhsrvok")
+                await page.wait_for_function("document.querySelector('#tt').textContent.includes('spremljena')", timeout=15000)
+                ok(await page.evaluate("JSON.parse(localStorage.getItem('kupovina.kuc')).url + '|' + JSON.parse(localStorage.getItem('kupovina.kuc.url'))") == base + "|" + base and await page.evaluate("document.querySelector('#hhsrvf').hidden"), "...the right address is saved without the trailing slash and the form closes")
+                ok(await page.evaluate("document.querySelector('#hhmem').textContent.includes('Luka')") and not errs, "...still a member, no script errors", str(errs[:1]))
             await ctx.close()
         await b.close()
     return fails
